@@ -1,5 +1,6 @@
 "use client";
 
+import { Repeat2 } from "lucide-react";
 import { useState } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
@@ -12,7 +13,7 @@ export function Simulator() {
   const [customer, setCustomer] = useState<Customer | null>(null);
 
   return (
-    <section aria-label="Simulador de WhatsApp" className="grid h-full place-items-center bg-stage p-6">
+    <section aria-label="Simulador de WhatsApp" className="grid h-full place-items-center overflow-hidden bg-stage p-6">
       <div className="relative h-[42rem] max-h-full w-full max-w-[21rem] rounded-[3rem] bg-bezel p-2.5 shadow-[0_40px_80px_-30px_rgb(16_35_26/0.45)]">
         <span aria-hidden className="absolute top-5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-bezel" />
         <div className="h-full overflow-hidden rounded-[2.4rem] bg-wallpaper">
@@ -53,11 +54,12 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
           <p className="font-medium">zapdesk</p>
           <p className="text-xs text-white/75">online</p>
         </div>
-        <button type="button" onClick={onLeave} className="press rounded-full px-2.5 py-1.5 text-xs text-white/80 hover:text-white">
+        <button type="button" onClick={onLeave} className="press inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-white/80 hover:text-white">
+          <Repeat2 aria-hidden className="size-3.5" />
           Trocar contato
         </button>
       </header>
-      <p className="mx-auto mt-3 max-w-[85%] rounded-lg bg-ai-bg px-3 py-1.5 text-center text-xs text-atendimento shadow-sm">
+      <p className="mx-auto mt-3 max-w-[85%] rounded-lg bg-notice px-3 py-1.5 text-center text-xs text-atendimento shadow-sm">
         Conversando como {customer.name}, <span className="font-mono whitespace-nowrap">{formatPhone(customer.phone)}</span>
       </p>
       {messages.length === 0 ? (

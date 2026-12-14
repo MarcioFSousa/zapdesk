@@ -36,6 +36,11 @@ export function Crm() {
     });
   }
 
+  // Simula a espera do modelo até a rota de sugestão existir.
+  function suggestSample() {
+    return new Promise<string>((resolve) => setTimeout(() => resolve(sampleSuggestion), 900));
+  }
+
   function updateSelected(changes: Partial<Pick<Contact, "status" | "lastMessageAt">>) {
     setContacts((current) => current.map((contact) => (contact.id === selected?.id ? { ...contact, ...changes } : contact)));
   }
@@ -43,7 +48,7 @@ export function Crm() {
   return (
     <section
       aria-label="CRM"
-      className="grid h-full grid-rows-[auto_1fr] bg-surface md:grid-cols-[20rem_1fr] md:grid-rows-1"
+      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-surface md:grid-cols-[20rem_1fr] md:grid-rows-1"
     >
       <aside className="flex min-h-0 flex-col border-line bg-side max-md:max-h-72 max-md:border-b md:border-r">
         <header className="flex items-baseline justify-between px-5 py-4">
@@ -64,7 +69,7 @@ export function Crm() {
           messages={messages.filter((message) => message.contactId === selected.id)}
           onReply={reply}
           onStatusChange={(status) => updateSelected({ status })}
-          onSuggest={async () => sampleSuggestion}
+          onSuggest={suggestSample}
         />
       ) : (
         <p className="m-auto p-6 text-muted">Escolha uma conversa para ver o histórico.</p>

@@ -18,14 +18,15 @@ const styles = {
 export function MessageList({ messages, ownDirection, tone }: Props) {
   // Só anima o que chegou depois da abertura: o histórico inicial aparece parado.
   const [initialIds] = useState(() => new Set(messages.map((message) => message.id)));
-  const endRef = useRef<HTMLLIElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
+  // Rola só a própria lista: scrollIntoView também rolaria a página inteira.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages.length]);
 
   return (
-    <ol className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-4">
+    <ol ref={listRef} className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-4">
       {messages.map((message, index) => {
         const own = message.direction === ownDirection;
         const previous = index > 0 ? messages[index - 1] : undefined;
@@ -51,7 +52,6 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
           </Fragment>
         );
       })}
-      <li ref={endRef} aria-hidden />
     </ol>
   );
 }
