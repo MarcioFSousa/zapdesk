@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatPhone, formatTime } from "./format";
+import { formatCount, formatDate, formatPhone, formatTime } from "./format";
 
 describe("formatPhone", () => {
   it("formata celular brasileiro em E.164", () => {
@@ -28,5 +28,16 @@ describe("formatDate", () => {
 
   it("considera o fuso na virada do dia", () => {
     expect(formatDate("2026-12-15T01:30:00Z")).toBe("14/12/2026");
+  });
+});
+
+describe("formatCount", () => {
+  it("usa o singular para um item", () => {
+    expect(formatCount(1, "conversa", "conversas")).toBe("1 conversa");
+  });
+
+  it("usa o plural para zero ou mais de um item", () => {
+    expect(formatCount(0, "conversa", "conversas")).toBe("0 conversas");
+    expect(formatCount(3, "conversa", "conversas")).toBe("3 conversas");
   });
 });
