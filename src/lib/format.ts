@@ -6,12 +6,15 @@ export function formatPhone(e164: string): string {
 }
 
 // Fuso fixo: servidor e navegador precisam renderizar a mesma hora, senão a hidratação do React diverge.
-const timeFormatter = new Intl.DateTimeFormat("pt-BR", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "America/Sao_Paulo",
-});
+const TIME_ZONE = "America/Sao_Paulo";
+
+const timeFormatter = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: TIME_ZONE });
 
 export function formatTime(iso: string): string {
   return timeFormatter.format(new Date(iso));
+}
+
+export function formatDate(iso: string): string {
+  return dateFormatter.format(new Date(iso));
 }
