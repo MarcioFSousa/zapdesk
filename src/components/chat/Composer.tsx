@@ -11,18 +11,32 @@ type Props = {
   action?: ReactNode;
 };
 
+const styles = {
+  phone: { form: "bg-forest-deep", field: "bg-surface" },
+  desk: { form: "border-t border-line bg-surface", field: "bg-paper" },
+};
+
 export function Composer({ value, onChange, onSend, placeholder, tone, action }: Props) {
   const canSend = value.trim().length > 0;
 
+  const sendButton = (
+    <button
+      type="submit"
+      disabled={!canSend}
+      className="h-10 shrink-0 rounded-full bg-amber px-4 font-medium text-ink transition-opacity disabled:opacity-40"
+    >
+      Enviar
+    </button>
+  );
+
   return (
     <form
-      className={`flex items-end gap-2 p-3 ${tone === "phone" ? "bg-forest-deep" : "border-t border-line bg-surface"}`}
+      className={`flex gap-2 p-3 ${action ? "flex-col" : "items-end"} ${styles[tone].form}`}
       onSubmit={(event) => {
         event.preventDefault();
         if (canSend) onSend();
       }}
     >
-      {action}
       <textarea
         autoFocus
         aria-label={placeholder}
@@ -36,15 +50,16 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action }:
             if (canSend) onSend();
           }
         }}
-        className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-2xl bg-surface px-4 py-2.5 text-[15px] text-ink placeholder:text-muted"
+        className={`field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-2xl px-4 py-2.5 text-[15px] text-ink placeholder:text-muted ${styles[tone].field}`}
       />
-      <button
-        type="submit"
-        disabled={!canSend}
-        className="h-10 rounded-full bg-amber px-4 font-medium text-ink transition-opacity disabled:opacity-40"
-      >
-        Enviar
-      </button>
+      {action ? (
+        <div className="flex items-center justify-between gap-2">
+          {action}
+          {sendButton}
+        </div>
+      ) : (
+        sendButton
+      )}
     </form>
   );
 }

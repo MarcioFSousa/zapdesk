@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { formatCount } from "@/lib/format";
 import { sampleContacts, sampleMessages, sampleSuggestion } from "@/lib/sample-data";
-import type { ContactStatus } from "@/schemas/contact";
+import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
 import { ContactList } from "./ContactList";
 import { Conversation } from "./Conversation";
@@ -13,6 +14,10 @@ export function Crm() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selected = contacts.find((contact) => contact.id === selectedId);
+  // Datas ISO em UTC ordenam corretamente como texto.
+  const sortedContacts = contacts.toSorted((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
+  // As mensagens estão em ordem cronológica, então o Map termina com a última de cada contato.
+  const lastMessages = new Map(messages.map((message) => [message.contactId, message]));
 
   function reply(body: string) {
     if (!selected) return;
@@ -24,20 +29,29 @@ export function Crm() {
       createdAt: new Date().toISOString(),
     };
     setMessages((current) => [...current, message]);
+    updateSelected({ lastMessageAt: message.createdAt });
   }
 
-  function changeStatus(status: ContactStatus) {
-    setContacts((current) => current.map((contact) => (contact.id === selectedId ? { ...contact, status } : contact)));
+  function updateSelected(changes: Partial<Pick<Contact, "status" | "lastMessageAt">>) {
+    setContacts((current) => current.map((contact) => (contact.id === selectedId ? { ...contact, ...changes } : contact)));
   }
 
   return (
-    <div className="grid h-full grid-rows-[auto_1fr] md:grid-cols-[18rem_1fr] md:grid-rows-1">
-      <aside className="flex min-h-0 flex-col border-line max-md:max-h-64 max-md:border-b md:border-r">
+    <section
+      aria-label="CRM"
+      className="grid h-full grid-rows-[auto_1fr] md:grid-cols-[18rem_1fr] md:grid-rows-1"
+    >
+      <aside className="flex min-h-0 flex-col border-line max-md:max-h-72 max-md:border-b md:border-r">
         <header className="flex items-baseline justify-between px-5 py-4">
           <h1 className="font-display text-2xl font-bold tracking-tight">zapdesk</h1>
-          <span className="font-mono text-xs text-muted">{contacts.length} conversas</span>
+          <span className="font-mono text-xs text-muted">{formatCount(contacts.length, "conversa", "conversas")}</span>
         </header>
-        <ContactList contacts={contacts} selectedId={selectedId} onSelect={setSelectedId} />
+        <ContactList
+          contacts={sortedContacts}
+          lastMessages={lastMessages}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
       </aside>
       {selected ? (
         <Conversation
@@ -45,12 +59,12 @@ export function Crm() {
           contact={selected}
           messages={messages.filter((message) => message.contactId === selected.id)}
           onReply={reply}
-          onStatusChange={changeStatus}
-          onSuggest={() => sampleSuggestion}
+          onStatusChange={(status) => updateSelected({ status })}
+          onSuggest={async () => sampleSuggestion}
         />
       ) : (
         <p className="m-auto p-6 text-muted">Escolha uma conversa para ver o histórico.</p>
       )}
-    </div>
+    </section>
   );
 }

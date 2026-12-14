@@ -7,9 +7,9 @@ const bruno = "8a3e5d21-4c9f-4b7a-8e62-5d1f3c9a7b20";
 const carla = "2d7b9f43-6e1a-4d8c-b735-9c2e4a6f1d30";
 
 export const sampleContacts: Contact[] = [
-  { id: ana, name: "Ana Ribeiro", phone: "+5511987654321", status: "novo", lastMessageAt: "2026-12-14T13:42:00Z" },
-  { id: bruno, name: "Bruno Matos", phone: "+5521998761234", status: "em_atendimento", lastMessageAt: "2026-12-14T12:15:00Z" },
-  { id: carla, name: "Carla Nunes", phone: "+5531987001122", status: "fechado", lastMessageAt: "2026-12-13T19:30:00Z" },
+  { id: ana, name: "Ana Ribeiro", phone: "+5511987654321", status: "novo", lastMessageAt: "2026-12-14T13:42:00Z", createdAt: "2026-12-14T13:40:00Z" },
+  { id: bruno, name: "Bruno Matos", phone: "+5521998761234", status: "em_atendimento", lastMessageAt: "2026-12-14T12:15:00Z", createdAt: "2026-12-02T15:20:00Z" },
+  { id: carla, name: "Carla Nunes", phone: "+5531987001122", status: "fechado", lastMessageAt: "2026-12-13T19:30:00Z", createdAt: "2026-11-21T18:05:00Z" },
 ];
 
 export const sampleMessages: Message[] = [

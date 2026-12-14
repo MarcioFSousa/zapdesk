@@ -6,21 +6,35 @@ import { MessageList } from "@/components/chat/MessageList";
 import { formatPhone } from "@/lib/format";
 import type { Contact, ContactStatus } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
+import { ContactDetails } from "./ContactDetails";
 import { StatusControl } from "./StatusControl";
+import { SuggestionCard } from "./SuggestionCard";
 
 type Props = {
   contact: Contact;
   messages: Message[];
   onReply: (body: string) => void;
   onStatusChange: (status: ContactStatus) => void;
-  onSuggest: () => string;
+  onSuggest: () => Promise<string>;
 };
+
+type Suggestion = { status: "idle" } | { status: "loading" } | { status: "ready"; text: string } | { status: "error" };
 
 export function Conversation({ contact, messages, onReply, onStatusChange, onSuggest }: Props) {
   const [draft, setDraft] = useState("");
+  const [suggestion, setSuggestion] = useState<Suggestion>({ status: "idle" });
+
+  async function suggest() {
+    setSuggestion({ status: "loading" });
+    try {
+      setSuggestion({ status: "ready", text: await onSuggest() });
+    } catch {
+      setSuggestion({ status: "error" });
+    }
+  }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
+    <section className="@container flex min-h-0 flex-1 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h2 className="font-display text-xl font-semibold">{contact.name}</h2>
@@ -28,26 +42,47 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
         </div>
         <StatusControl value={contact.status} onChange={onStatusChange} />
       </header>
-      <MessageList messages={messages} ownDirection="outbound" tone="desk" />
-      <Composer
-        value={draft}
-        onChange={setDraft}
-        onSend={() => {
-          onReply(draft.trim());
-          setDraft("");
-        }}
-        placeholder="Responder pelo WhatsApp"
-        tone="desk"
-        action={
-          <button
-            type="button"
-            onClick={() => setDraft(onSuggest())}
-            className="h-10 rounded-full px-4 text-sm font-medium text-forest ring-1 ring-forest/30 transition-colors hover:bg-forest hover:text-surface"
-          >
-            Sugerir resposta
-          </button>
-        }
-      />
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MessageList messages={messages} ownDirection="outbound" tone="desk" />
+          {suggestion.status === "ready" && (
+            <SuggestionCard
+              suggestion={suggestion.text}
+              onUse={() => {
+                setDraft(suggestion.text);
+                setSuggestion({ status: "idle" });
+              }}
+              onDiscard={() => setSuggestion({ status: "idle" })}
+            />
+          )}
+          {suggestion.status === "error" && (
+            <p role="alert" className="mx-4 mb-3 text-sm text-danger">
+              Não foi possível gerar a sugestão. Tente de novo.
+            </p>
+          )}
+          <Composer
+            value={draft}
+            onChange={setDraft}
+            onSend={() => {
+              onReply(draft.trim());
+              setDraft("");
+            }}
+            placeholder="Escreva a resposta"
+            tone="desk"
+            action={
+              <button
+                type="button"
+                onClick={suggest}
+                disabled={suggestion.status === "loading"}
+                className="h-10 shrink-0 rounded-full bg-forest px-4 text-sm font-medium text-surface transition-opacity disabled:opacity-60"
+              >
+                {suggestion.status === "loading" ? "Gerando…" : "✦ Sugerir resposta"}
+              </button>
+            }
+          />
+        </div>
+        <ContactDetails contact={contact} messages={messages} />
+      </div>
     </section>
   );
 }

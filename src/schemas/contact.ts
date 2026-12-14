@@ -9,5 +9,6 @@ export const contactSchema = z.object({
   phone: z.string(),
   status: contactStatusSchema,
   lastMessageAt: z.iso.datetime(),
+  createdAt: z.iso.datetime(),
 });
 export type Contact = z.infer<typeof contactSchema>;
