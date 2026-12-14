@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPhone, formatTime } from "./format";
+import { formatDate, formatPhone, formatTime } from "./format";
 
 describe("formatPhone", () => {
   it("formata celular brasileiro em E.164", () => {
@@ -18,5 +18,15 @@ describe("formatPhone", () => {
 describe("formatTime", () => {
   it("mostra hora e minuto no fuso de São Paulo", () => {
     expect(formatTime("2026-12-14T13:05:00Z")).toBe("10:05");
+  });
+});
+
+describe("formatDate", () => {
+  it("mostra a data no fuso de São Paulo", () => {
+    expect(formatDate("2026-12-14T13:05:00Z")).toBe("14/12/2026");
+  });
+
+  it("considera o fuso na virada do dia", () => {
+    expect(formatDate("2026-12-15T01:30:00Z")).toBe("14/12/2026");
   });
 });
