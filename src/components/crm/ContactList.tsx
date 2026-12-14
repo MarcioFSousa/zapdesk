@@ -1,7 +1,7 @@
-import { formatPhone, formatTime } from "@/lib/format";
+import { formatInitials, formatTime } from "@/lib/format";
 import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
-import { statusLabel } from "./StatusControl";
+import { statusChip, statusLabel } from "./status";
 
 type Props = {
   contacts: Contact[];
@@ -21,21 +21,28 @@ export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Pr
               type="button"
               aria-current={contact.id === selectedId}
               onClick={() => onSelect(contact.id)}
-              className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-b border-line px-5 py-4 text-left transition-colors duration-200 ease-out hover:bg-surface/60 aria-[current=true]:bg-surface"
+              className="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left transition-colors duration-200 ease-out hover:bg-selected/50 aria-[current=true]:bg-selected"
             >
-              <span className="truncate font-medium">{contact.name}</span>
-              <time dateTime={contact.lastMessageAt} className="justify-self-end font-mono text-xs text-muted">
-                {formatTime(contact.lastMessageAt)}
-              </time>
-              <span className="col-span-2 truncate text-sm text-muted">
-                {last?.direction === "outbound" && "Você: "}
-                {last?.body}
-              </span>
-              <span className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</span>
               <span
-                className={`justify-self-end text-xs transition-colors duration-300 ${contact.status === "novo" ? "font-medium text-amber" : "text-muted"}`}
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-line text-sm font-medium text-ink"
               >
-                {statusLabel[contact.status]}
+                {formatInitials(contact.name)}
+              </span>
+              <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1">
+                <span className="truncate font-medium">{contact.name}</span>
+                <time dateTime={contact.lastMessageAt} className="justify-self-end font-mono text-xs text-muted">
+                  {formatTime(contact.lastMessageAt)}
+                </time>
+                <span className="truncate text-sm text-muted">
+                  {last?.direction === "outbound" && "Você: "}
+                  {last?.body}
+                </span>
+                <span
+                  className={`justify-self-end rounded-full px-2 py-0.5 text-xs whitespace-nowrap transition-colors duration-300 ${statusChip[contact.status]}`}
+                >
+                  {statusLabel[contact.status]}
+                </span>
               </span>
             </button>
           </li>

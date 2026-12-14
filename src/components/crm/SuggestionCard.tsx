@@ -20,7 +20,7 @@ export function SuggestionCard({ suggestion, onUse, onDiscard }: Props) {
         if (leaving === "use") onUse();
         if (leaving === "discard") onDiscard();
       }}
-      className={`mx-4 mb-3 origin-bottom-left rounded-2xl bg-amber/15 p-4 ring-1 ring-amber/50 ${
+      className={`mx-4 mb-3 origin-bottom-left rounded-2xl bg-ai-bg p-4 ring-1 ring-ai-line ${
         leaving ? "animate-card-out" : "animate-card-in"
       }`}
     >
@@ -31,7 +31,7 @@ export function SuggestionCard({ suggestion, onUse, onDiscard }: Props) {
           type="button"
           disabled={leaving !== null}
           onClick={() => setLeaving("use")}
-          className="press h-9 rounded-full bg-amber px-4 text-sm font-medium text-ink"
+          className="press h-9 rounded-full bg-petrol px-4 text-sm font-medium text-white"
         >
           Usar resposta
         </button>

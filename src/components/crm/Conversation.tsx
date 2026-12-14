@@ -35,9 +35,9 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
 
   return (
     <section className="@container flex min-h-0 flex-1 animate-pane-in flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-6 py-3.5">
         <div>
-          <h2 className="font-display text-xl font-semibold">{contact.name}</h2>
+          <h2 className="font-display text-lg font-semibold">{contact.name}</h2>
           <p className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</p>
         </div>
         <StatusControl value={contact.status} onChange={onStatusChange} />
@@ -74,7 +74,7 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
                 type="button"
                 onClick={suggest}
                 disabled={suggestion.status === "loading"}
-                className="press h-10 w-44 shrink-0 rounded-full bg-forest text-sm font-medium text-surface"
+                className="press h-10 w-44 shrink-0 rounded-full text-sm font-medium text-ink ring-1 ring-line hover:bg-side"
               >
                 {suggestion.status === "loading" ? (
                   <span className="inline-flex items-center gap-1">

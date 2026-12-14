@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { formatTime } from "@/lib/format";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { formatDate, formatDay, formatTime } from "@/lib/format";
 import type { Message, MessageDirection } from "@/schemas/message";
 
 type Props = {
@@ -10,9 +10,9 @@ type Props = {
   tone: "phone" | "desk";
 };
 
-const bubble = {
-  phone: { own: "bg-sage text-ink", other: "bg-surface text-ink" },
-  desk: { own: "bg-forest text-surface", other: "bg-surface text-ink ring-1 ring-line" },
+const styles = {
+  phone: { own: "bg-bubble-sent text-ink", other: "bg-surface text-ink shadow-sm", day: "bg-surface/90 text-muted shadow-sm" },
+  desk: { own: "bg-petrol text-white", other: "bg-bubble text-ink", day: "bg-side text-muted" },
 };
 
 export function MessageList({ messages, ownDirection, tone }: Props) {
@@ -25,19 +25,30 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
   }, [messages.length]);
 
   return (
-    <ol className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
-      {messages.map((message) => {
+    <ol className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-4">
+      {messages.map((message, index) => {
         const own = message.direction === ownDirection;
+        const previous = index > 0 ? messages[index - 1] : undefined;
+        const startsDay = !previous || formatDate(previous.createdAt) !== formatDate(message.createdAt);
+
         return (
-          <li
-            key={message.id}
-            className={`flex max-w-[80%] flex-col gap-1 rounded-2xl px-3.5 py-2 ${own ? "origin-bottom-right self-end" : "origin-bottom-left self-start"} ${own ? bubble[tone].own : bubble[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
-          >
-            <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
-            <time dateTime={message.createdAt} className="self-end font-mono text-[11px] opacity-60">
-              {formatTime(message.createdAt)}
-            </time>
-          </li>
+          <Fragment key={message.id}>
+            {startsDay && (
+              <li className={`my-2 self-center rounded-lg px-2.5 py-1 text-xs ${styles[tone].day}`}>
+                <time dateTime={message.createdAt}>{formatDay(message.createdAt)}</time>
+              </li>
+            )}
+            <li
+              className={`flex max-w-[80%] flex-col gap-1 rounded-2xl px-3.5 py-2 ${
+                own ? "origin-bottom-right self-end rounded-br-md" : "origin-bottom-left self-start rounded-bl-md"
+              } ${own ? styles[tone].own : styles[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
+            >
+              <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
+              <time dateTime={message.createdAt} className="self-end font-mono text-[11px] opacity-70">
+                {formatTime(message.createdAt)}
+              </time>
+            </li>
+          </Fragment>
         );
       })}
       <li ref={endRef} aria-hidden />

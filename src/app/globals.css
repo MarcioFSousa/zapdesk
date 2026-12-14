@@ -1,15 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #efeae0;
-  --color-surface: #fbf8f1;
-  --color-ink: #1a2420;
-  --color-muted: #4c5b54;
-  --color-line: #d9d3c7;
-  --color-forest: #14352b;
-  --color-forest-deep: #0f2a22;
-  --color-sage: #aec1b6;
-  --color-amber: #e8a33d;
+  --color-stage: #dde5e2;
+  --color-bezel: #111614;
+  --color-wallpaper: #ece8e1;
+  --color-bubble-sent: #d3f2d8;
+  --color-bubble: #eef2f0;
+  --color-surface: #ffffff;
+  --color-side: #f7f9f8;
+  --color-selected: #e6f2ef;
+  --color-line: #e2e8e5;
+  --color-ink: #10231a;
+  --color-muted: #62716a;
+  --color-petrol: #0b5c4e;
+  --color-novo: #1e4fbf;
+  --color-novo-bg: #e3eeff;
+  --color-atendimento: #8a5300;
+  --color-atendimento-bg: #fff1d6;
+  --color-fechado: #56615c;
+  --color-fechado-bg: #edf0ef;
+  --color-ai-bg: #fff6e0;
+  --color-ai-line: #f0d9a8;
   --color-danger: #9f2a1f;
 
   --font-display: var(--font-archivo);
@@ -66,7 +77,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-amber);
+  outline: 2px solid var(--color-petrol);
   outline-offset: 2px;
 }
 

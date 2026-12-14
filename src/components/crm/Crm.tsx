@@ -43,11 +43,11 @@ export function Crm() {
   return (
     <section
       aria-label="CRM"
-      className="grid h-full grid-rows-[auto_1fr] md:grid-cols-[18rem_1fr] md:grid-rows-1"
+      className="grid h-full grid-rows-[auto_1fr] bg-surface md:grid-cols-[20rem_1fr] md:grid-rows-1"
     >
-      <aside className="flex min-h-0 flex-col border-line max-md:max-h-72 max-md:border-b md:border-r">
+      <aside className="flex min-h-0 flex-col border-line bg-side max-md:max-h-72 max-md:border-b md:border-r">
         <header className="flex items-baseline justify-between px-5 py-4">
-          <h1 className="font-display text-2xl font-bold tracking-tight">zapdesk</h1>
+          <h1 className="font-display text-xl font-bold tracking-tight text-petrol">zapdesk</h1>
           <span className="font-mono text-xs text-muted">{formatCount(contacts.length, "conversa", "conversas")}</span>
         </header>
         <ContactList
