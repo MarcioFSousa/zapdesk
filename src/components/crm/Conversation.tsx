@@ -8,6 +8,7 @@ import { formatPhone } from "@/lib/format";
 import type { Contact, ContactStatus } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
 import { AiButton } from "./AiButton";
+import { Avatar } from "./Avatar";
 import { ContactDetails } from "./ContactDetails";
 import { StatusControl } from "./StatusControl";
 
@@ -40,11 +41,15 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
   }
 
   return (
-    <section className="@container flex min-h-0 flex-1 animate-pane-in flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-6 py-3.5">
-        <div>
-          <h2 className="font-display text-lg font-semibold">{contact.name}</h2>
-          <p className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</p>
+    // Sem animação de entrada: trocar de conversa é a ação mais repetida do atendente.
+    <section className="@container flex min-h-0 flex-1 flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <div className="flex items-center gap-3">
+          <Avatar name={contact.name} />
+          <div>
+            <h2 className="font-display leading-tight font-semibold">{contact.name}</h2>
+            <p className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</p>
+          </div>
         </div>
         <StatusControl value={contact.status} onChange={onStatusChange} />
       </header>

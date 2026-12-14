@@ -11,8 +11,8 @@ export function ContactDetails({ contact, messages }: Props) {
   const waiting = messages.at(-1)?.direction === "inbound";
 
   return (
-    <aside aria-label="Detalhes do contato" className="hidden w-60 shrink-0 border-l border-line bg-surface p-5 @2xl:block">
-      <h3 className="mb-4 font-display font-semibold">Detalhes</h3>
+    <aside aria-label="Detalhes do contato" className="hidden w-64 shrink-0 border-l border-line p-5 @2xl:block">
+      <h3 className="mb-4 text-xs font-medium text-muted">Detalhes</h3>
       <dl className="flex flex-col gap-4 text-sm">
         <Detail icon={Phone} label="Telefone">
           <span className="font-mono">{formatPhone(contact.phone)}</span>
@@ -33,12 +33,14 @@ export function ContactDetails({ contact, messages }: Props) {
 
 function Detail({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="mb-0.5 flex items-center gap-1.5 text-xs text-muted">
-        <Icon aria-hidden className="size-3.5" />
-        {label}
-      </dt>
-      <dd className="pl-5">{children}</dd>
+    <div className="flex items-center gap-3">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-side text-muted ring-1 ring-line">
+        <Icon className="size-4" />
+      </span>
+      <div>
+        <dt className="text-xs text-muted">{label}</dt>
+        <dd>{children}</dd>
+      </div>
     </div>
   );
 }

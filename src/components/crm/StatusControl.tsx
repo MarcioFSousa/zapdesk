@@ -1,7 +1,7 @@
 "use client";
 
 import { contactStatusSchema, type ContactStatus } from "@/schemas/contact";
-import { statusLabel } from "./status";
+import { statusDot, statusLabel } from "./status";
 
 const options = contactStatusSchema.options;
 
@@ -9,15 +9,11 @@ type Props = { value: ContactStatus; onChange: (status: ContactStatus) => void }
 
 export function StatusControl({ value, onChange }: Props) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Status do contato"
-      className="relative grid grid-cols-3 rounded-full bg-side p-1 ring-1 ring-line"
-    >
+    <div role="radiogroup" aria-label="Status do contato" className="relative grid grid-cols-3 rounded-full bg-side p-0.5 ring-1 ring-line">
       {/* Um único indicador desliza até a opção clicada: o olho acompanha a mudança em vez de ver duas trocas de cor. */}
       <span
         aria-hidden
-        className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-surface shadow-sm ring-1 ring-line transition-transform duration-300 ease-out"
+        className="absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/3)] rounded-full bg-surface shadow-raised transition-transform duration-250 ease-out"
         style={{ transform: `translateX(${options.indexOf(value) * 100}%)` }}
       />
       {options.map((status) => (
@@ -27,10 +23,11 @@ export function StatusControl({ value, onChange }: Props) {
           role="radio"
           aria-checked={status === value}
           onClick={() => onChange(status)}
-          className={`press relative rounded-full px-3 py-1.5 text-sm whitespace-nowrap duration-300 ${
+          className={`press relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] whitespace-nowrap ${
             status === value ? "font-medium text-ink" : "text-muted hover:text-ink"
           }`}
         >
+          <span aria-hidden className={`size-1.5 rounded-full max-sm:hidden ${statusDot[status]}`} />
           {statusLabel[status]}
         </button>
       ))}

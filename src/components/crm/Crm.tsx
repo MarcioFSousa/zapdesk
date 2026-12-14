@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formatCount } from "@/lib/format";
 import { sampleContacts, sampleMessages, sampleSuggestion } from "@/lib/sample-data";
+import { Logo } from "@/components/Logo";
 import { withViewTransition } from "@/lib/view-transition";
 import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
@@ -48,13 +48,17 @@ export function Crm() {
   return (
     <section
       aria-label="CRM"
-      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-surface md:grid-cols-[20rem_1fr] md:grid-rows-1"
+      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-side md:grid-cols-[19rem_1fr] md:grid-rows-1"
     >
-      <aside className="flex min-h-0 flex-col border-line bg-side max-md:max-h-72 max-md:border-b md:border-r">
-        <header className="flex items-baseline justify-between px-5 py-4">
-          <h1 className="font-display text-xl font-bold tracking-tight text-petrol">zapdesk</h1>
-          <span className="font-mono text-xs text-muted">{formatCount(contacts.length, "conversa", "conversas")}</span>
+      <aside className="flex min-h-0 flex-col max-md:max-h-72 max-md:border-b max-md:border-line">
+        <header className="flex items-center gap-2.5 px-5 pt-4 pb-3">
+          <Logo className="size-7 rounded-lg" />
+          <h1 className="font-display text-lg font-bold tracking-tight">zapdesk</h1>
         </header>
+        <p className="flex items-center justify-between px-5 pt-1 pb-2 text-xs font-medium text-muted">
+          Conversas
+          <span className="rounded-full bg-surface px-1.5 font-mono text-[11px] text-ink shadow-raised">{contacts.length}</span>
+        </p>
         <ContactList
           contacts={sortedContacts}
           lastMessages={lastMessages}
@@ -62,18 +66,23 @@ export function Crm() {
           onSelect={setChosenId}
         />
       </aside>
-      {selected ? (
-        <Conversation
+      {/* A conversa fica num painel que flutua sobre a moldura da barra lateral. */}
+      <div className="flex min-h-0 md:p-2 md:pl-0">
+        <div className="flex min-h-0 flex-1 overflow-hidden bg-surface md:rounded-2xl md:shadow-panel">
+          {selected ? (
+            <Conversation
           key={selected.id}
           contact={selected}
           messages={messages.filter((message) => message.contactId === selected.id)}
           onReply={reply}
           onStatusChange={(status) => updateSelected({ status })}
           onSuggest={suggestSample}
-        />
-      ) : (
-        <p className="m-auto p-6 text-muted">Escolha uma conversa para ver o histórico.</p>
-      )}
+            />
+          ) : (
+            <p className="m-auto p-6 text-muted">Escolha uma conversa para ver o histórico.</p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

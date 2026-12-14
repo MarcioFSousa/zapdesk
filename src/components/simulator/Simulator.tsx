@@ -1,9 +1,10 @@
 "use client";
 
-import { Repeat2 } from "lucide-react";
-import { useState } from "react";
+import { BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
+import { useState, type ComponentProps } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
+import { Logo } from "@/components/Logo";
 import { formatPhone } from "@/lib/format";
 import type { Message } from "@/schemas/message";
 
@@ -13,10 +14,17 @@ export function Simulator() {
   const [customer, setCustomer] = useState<Customer | null>(null);
 
   return (
-    <section aria-label="Simulador de WhatsApp" className="grid h-full place-items-center overflow-hidden bg-stage p-6">
-      <div className="relative h-[42rem] max-h-full w-full max-w-[21rem] rounded-[3rem] bg-bezel p-2.5 shadow-[0_40px_80px_-30px_rgb(16_35_26/0.45)]">
-        <span aria-hidden className="absolute top-5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-bezel" />
-        <div className="h-full overflow-hidden rounded-[2.4rem] bg-wallpaper">
+    <section
+      aria-label="Simulador de WhatsApp"
+      className="grid h-full place-items-center overflow-hidden bg-stage bg-[radial-gradient(55%_45%_at_50%_42%,rgb(255_255_255/0.7),transparent)] p-6"
+    >
+      <div className="relative h-[42rem] max-h-full w-full max-w-[21rem] rounded-[3rem] bg-bezel p-2.5 shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.12),0_0_0_1px_rgb(0_0_0/0.5),0_40px_80px_-30px_rgb(16_35_26/0.5)]">
+        <span aria-hidden className="absolute top-28 -left-[3px] h-8 w-[3px] rounded-l-sm bg-bezel" />
+        <span aria-hidden className="absolute top-40 -left-[3px] h-14 w-[3px] rounded-l-sm bg-bezel" />
+        <span aria-hidden className="absolute top-36 -right-[3px] h-20 w-[3px] rounded-r-sm bg-bezel" />
+        <span aria-hidden className="absolute top-5 left-1/2 z-20 h-6 w-24 -translate-x-1/2 rounded-full bg-bezel" />
+        <div className="relative h-full overflow-hidden rounded-[2.4rem] bg-wallpaper">
+          <StatusBar light={customer !== null} />
           {customer ? (
             <Chat customer={customer} onLeave={() => setCustomer(null)} />
           ) : (
@@ -25,6 +33,22 @@ export function Simulator() {
         </div>
       </div>
     </section>
+  );
+}
+
+function StatusBar({ light }: { light: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={`absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-between px-7 text-xs font-semibold ${light ? "text-white" : "text-ink"}`}
+    >
+      <span>9:41</span>
+      <span className="flex items-center gap-1">
+        <Signal className="size-3.5" />
+        <Wifi className="size-3.5" />
+        <BatteryFull className="size-4" />
+      </span>
+    </div>
   );
 }
 
@@ -47,14 +71,21 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
   }
 
   return (
-    <div className="flex h-full animate-pane-in flex-col">
-      <header className="flex items-center gap-3 bg-petrol px-4 pt-12 pb-3 text-white">
-        <span className="grid size-9 place-items-center rounded-full bg-white/15 font-display font-semibold">z</span>
+    <div className="flex h-full animate-pane-in flex-col bg-[radial-gradient(rgb(16_35_26/0.05)_1px,transparent_1px)] bg-size-[14px_14px]">
+      <header className="flex items-center gap-3 bg-linear-to-b from-petrol-hi to-petrol px-4 pt-12 pb-3 text-white">
+        <Logo className="size-9 rounded-full" />
         <div className="flex-1 leading-tight">
           <p className="font-medium">zapdesk</p>
-          <p className="text-xs text-white/75">online</p>
+          <p className="flex items-center gap-1 text-xs text-white/75">
+            <span aria-hidden className="size-1.5 rounded-full bg-mint" />
+            online
+          </p>
         </div>
-        <button type="button" onClick={onLeave} className="press inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-white/80 hover:text-white">
+        <button
+          type="button"
+          onClick={onLeave}
+          className="press inline-flex h-7 items-center gap-1 rounded-full bg-white/10 px-2.5 text-xs text-white/90 hover:bg-white/15"
+        >
           <Repeat2 aria-hidden className="size-3.5" />
           Trocar contato
         </button>
@@ -85,39 +116,42 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
       }}
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-        <span className="mb-2 grid size-16 place-items-center rounded-full bg-petrol font-display text-2xl font-semibold text-white">
-          z
-        </span>
+        <Logo className="mb-2 size-16 rounded-2xl" />
         <h2 className="font-display text-2xl leading-tight font-semibold text-balance">Fale com a loja pelo WhatsApp</h2>
         <p className="text-sm text-balance text-muted">Seu nome e telefone identificam a conversa no CRM.</p>
       </div>
       <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Nome
-          <input
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="name"
-            className="h-11 rounded-xl bg-side px-3 text-[15px] font-normal ring-1 ring-line"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Telefone com DDD
-          <input
-            required
-            type="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            autoComplete="tel"
-            placeholder="11 98765-4321"
-            className="h-11 rounded-xl bg-side px-3 font-mono text-[15px] font-normal ring-1 ring-line placeholder:text-muted"
-          />
-        </label>
-        <button type="submit" className="press mt-2 h-11 rounded-full bg-petrol font-medium text-white">
+        <Field icon={UserRound} label="Nome" required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
+        <Field
+          icon={Phone}
+          label="Telefone com DDD"
+          required
+          type="tel"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          autoComplete="tel"
+          placeholder="11 98765-4321"
+          className="font-mono"
+        />
+        <button type="submit" className="btn-primary mt-2 h-11 w-full">
           Começar conversa
         </button>
       </div>
     </form>
+  );
+}
+
+function Field({ icon: Icon, label, className = "", ...input }: { icon: LucideIcon; label: string } & ComponentProps<"input">) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-medium">
+      {label}
+      <span className="relative">
+        <Icon aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+        <input
+          {...input}
+          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-[15px] font-normal ring-1 ring-line placeholder:text-muted ${className}`}
+        />
+      </span>
+    </label>
   );
 }

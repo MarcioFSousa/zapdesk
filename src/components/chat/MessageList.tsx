@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCheck } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { formatDate, formatDay, formatTime } from "@/lib/format";
 import type { Message, MessageDirection } from "@/schemas/message";
@@ -11,8 +12,12 @@ type Props = {
 };
 
 const styles = {
-  phone: { own: "bg-bubble-sent text-ink", other: "bg-surface text-ink shadow-sm", day: "bg-surface/90 text-muted shadow-sm" },
-  desk: { own: "bg-petrol text-white", other: "bg-bubble text-ink", day: "bg-side text-muted" },
+  phone: { own: "bg-bubble-sent text-ink shadow-sm", other: "bg-surface text-ink shadow-sm", day: "bg-surface/90 text-muted shadow-sm" },
+  desk: {
+    own: "bg-linear-to-b from-petrol-hi to-petrol text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]",
+    other: "bg-bubble text-ink",
+    day: "bg-surface text-muted shadow-raised",
+  },
 };
 
 export function MessageList({ messages, ownDirection, tone }: Props) {
@@ -35,7 +40,7 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
         return (
           <Fragment key={message.id}>
             {startsDay && (
-              <li className={`my-2 self-center rounded-lg px-2.5 py-1 text-xs ${styles[tone].day}`}>
+              <li className={`my-2 self-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${styles[tone].day}`}>
                 <time dateTime={message.createdAt}>{formatDay(message.createdAt)}</time>
               </li>
             )}
@@ -45,9 +50,10 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
               } ${own ? styles[tone].own : styles[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
             >
               <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
-              <time dateTime={message.createdAt} className="self-end font-mono text-[11px] opacity-70">
-                {formatTime(message.createdAt)}
-              </time>
+              <span className="flex items-center gap-1 self-end font-mono text-[11px] opacity-70">
+                <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+                {own && tone === "phone" && <CheckCheck aria-label="Entregue" className="size-3.5" />}
+              </span>
             </li>
           </Fragment>
         );

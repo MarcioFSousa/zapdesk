@@ -13,6 +13,8 @@
   --color-ink: #10231a;
   --color-muted: #62716a;
   --color-petrol: #0b5c4e;
+  --color-petrol-hi: #12705f;
+  --color-petrol-deep: #08483d;
   --color-novo: #1e4fbf;
   --color-novo-bg: #e3eeff;
   --color-atendimento: #8a5300;
@@ -28,10 +30,14 @@
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
 
+  --shadow-raised: 0 0 0 1px rgb(16 35 26 / 0.07), 0 1px 2px rgb(16 35 26 / 0.06);
+  --shadow-panel: 0 0 0 1px rgb(16 35 26 / 0.06), 0 1px 3px rgb(16 35 26 / 0.05), 0 12px 32px -16px rgb(16 35 26 / 0.14);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px var(--color-petrol-deep), 0 1px 2px rgb(16 35 26 / 0.25);
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  --animate-message-in: message-in 240ms var(--ease-out);
-  --animate-pane-in: pane-in 220ms var(--ease-out);
+  --animate-message-in: message-in 200ms var(--ease-out);
+  --animate-pane-in: pane-in 220ms var(--ease-out) backwards;
 
   @keyframes message-in {
     from {
@@ -56,49 +62,60 @@
   }
 }
 
-@property --spin {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  background: linear-gradient(var(--color-petrol-hi), var(--color-petrol));
+  box-shadow: var(--shadow-button);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    filter 150ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.45;
+  }
 }
 
 @layer components {
+  /* O fundo cor de linha vira a borda; o quadrado cônico gira por cima dela e o ::after cobre o miolo, sobrando 1px de luz. */
   .ai-button {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
-    height: 2.5rem;
-    padding: 0 1.125rem;
+    height: 2.25rem;
+    padding: 0 1rem;
     border-radius: 9999px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-line);
+    background: var(--color-line);
+    box-shadow: 0 1px 2px rgb(16 35 26 / 0.06);
     font-size: 0.875rem;
     font-weight: 500;
-    transition: background-color 150ms var(--ease-out);
-  }
-  .ai-button:hover:not(:disabled) {
-    background: var(--color-side);
-  }
-  .ai-button svg {
-    width: 1rem;
-    height: 1rem;
-    color: var(--color-ai);
-  }
-  /* A borda de luz é um gradiente cônico girando, recortado pela máscara para sobrar só 1px; o ::after é o brilho desfocado. */
-  .ai-button::before,
-  .ai-button::after {
-    content: "";
-    position: absolute;
-    border-radius: 9999px;
-    animation: spin-light 3.2s linear infinite;
   }
   .ai-button::before {
-    inset: -1px;
-    padding: 1px;
-    z-index: -1;
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -2;
+    width: 200%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
     background: conic-gradient(
-      from var(--spin),
       transparent 0deg,
       var(--color-petrol) 70deg,
       var(--color-mint) 120deg,
@@ -106,23 +123,30 @@
       var(--color-mint) 180deg,
       transparent 250deg
     );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
+    /* Girar com transform roda no compositor: uma variável animada obrigaria a repintar o gradiente a cada quadro. */
+    animation: spin-light 3.2s linear infinite;
   }
   .ai-button::after {
-    inset: -6px;
-    z-index: -2;
-    filter: blur(14px);
-    opacity: 0.22;
-    background: conic-gradient(from var(--spin), transparent, var(--color-petrol) 90deg, var(--color-mint) 150deg, transparent 240deg);
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-surface);
+  }
+  .ai-button:hover:not(:disabled)::after {
+    background: var(--color-side);
+  }
+  .ai-button svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-ai);
   }
 }
 
 @keyframes spin-light {
   to {
-    --spin: 360deg;
+    rotate: 360deg;
   }
 }
 
