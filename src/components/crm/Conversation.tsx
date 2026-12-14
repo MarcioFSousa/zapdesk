@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Zap } from "lucide-react";
 import { useState } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
@@ -69,7 +69,7 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
             note={
               aiDraft && (
                 <p className="flex animate-pane-in items-center gap-1.5 px-1 text-xs text-muted">
-                  <Sparkles aria-hidden className="size-3.5 text-ai-soft" />
+                  <Zap aria-hidden className="size-3.5 text-ai" />
                   Escrita pela IA. Revise antes de enviar.
                 </p>
               )

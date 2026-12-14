@@ -20,8 +20,8 @@
   --color-fechado: #56615c;
   --color-fechado-bg: #edf0ef;
   --color-notice: #fff6e0;
-  --color-ai: #2f3bff;
-  --color-ai-soft: #6e7bff;
+  --color-mint: #2fb67c;
+  --color-ai: #1f9d6e;
   --color-danger: #9f2a1f;
 
   --font-display: var(--font-archivo);
@@ -78,12 +78,12 @@
     transition: background-color 150ms var(--ease-out);
   }
   .ai-button:hover:not(:disabled) {
-    background: #f6f7ff;
+    background: var(--color-side);
   }
   .ai-button svg {
     width: 1rem;
     height: 1rem;
-    color: var(--color-ai-soft);
+    color: var(--color-ai);
   }
   /* A borda de luz é um gradiente cônico girando, recortado pela máscara para sobrar só 1px; o ::after é o brilho desfocado. */
   .ai-button::before,
@@ -100,10 +100,10 @@
     background: conic-gradient(
       from var(--spin),
       transparent 0deg,
-      var(--color-ai) 70deg,
-      var(--color-ai-soft) 120deg,
+      var(--color-petrol) 70deg,
+      var(--color-mint) 120deg,
       var(--color-ink) 150deg,
-      var(--color-ai-soft) 180deg,
+      var(--color-mint) 180deg,
       transparent 250deg
     );
     mask:
@@ -116,7 +116,7 @@
     z-index: -2;
     filter: blur(14px);
     opacity: 0.22;
-    background: conic-gradient(from var(--spin), transparent, var(--color-ai) 90deg, var(--color-ai-soft) 150deg, transparent 240deg);
+    background: conic-gradient(from var(--spin), transparent, var(--color-petrol) 90deg, var(--color-mint) 150deg, transparent 240deg);
   }
 }
 

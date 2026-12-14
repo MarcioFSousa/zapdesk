@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LoaderCircle, Sparkles } from "lucide-react";
+import { ArrowRight, LoaderCircle, Zap } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 
@@ -8,7 +8,7 @@ const spring = { type: "spring", stiffness: 600, damping: 28 } as const;
 
 type Props = { children: ReactNode; onClick: () => void; busy: boolean };
 
-/** Pílula com borda de luz. No hover, a faísca sai pela esquerda e a seta entra pela direita: o botão mostra que vai agir. */
+/** Pílula com borda de luz. No hover, o raio sai pela esquerda e a seta entra pela direita: o botão mostra que vai agir. */
 export function AiButton({ children, onClick, busy }: Props) {
   const [hover, setHover] = useState(false);
   const showArrow = hover && !busy;
@@ -30,14 +30,14 @@ export function AiButton({ children, onClick, busy }: Props) {
         <AnimatePresence mode="popLayout" initial={false}>
           {!showArrow && (
             <motion.span
-              key="spark"
+              key="zap"
               className="mr-2 flex"
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
               transition={spring}
             >
-              {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Sparkles aria-hidden />}
+              {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Zap aria-hidden />}
             </motion.span>
           )}
         </AnimatePresence>
