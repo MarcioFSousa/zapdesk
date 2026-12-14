@@ -31,7 +31,7 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
         return (
           <li
             key={message.id}
-            className={`flex max-w-[80%] flex-col gap-1 rounded-2xl px-3.5 py-2 ${own ? "self-end" : "self-start"} ${own ? bubble[tone].own : bubble[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
+            className={`flex max-w-[80%] flex-col gap-1 rounded-2xl px-3.5 py-2 ${own ? "origin-bottom-right self-end" : "origin-bottom-left self-start"} ${own ? bubble[tone].own : bubble[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
           >
             <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
             <time dateTime={message.createdAt} className="self-end font-mono text-[11px] opacity-60">

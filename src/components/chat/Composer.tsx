@@ -23,7 +23,7 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action }:
     <button
       type="submit"
       disabled={!canSend}
-      className="h-10 shrink-0 rounded-full bg-amber px-4 font-medium text-ink transition-opacity disabled:opacity-40"
+      className="press h-10 shrink-0 rounded-full bg-amber px-4 font-medium text-ink disabled:opacity-40"
     >
       Enviar
     </button>

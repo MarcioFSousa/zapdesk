@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatCount } from "@/lib/format";
 import { sampleContacts, sampleMessages, sampleSuggestion } from "@/lib/sample-data";
+import { withViewTransition } from "@/lib/view-transition";
 import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
 import { ContactList } from "./ContactList";
@@ -11,13 +12,14 @@ import { Conversation } from "./Conversation";
 export function Crm() {
   const [contacts, setContacts] = useState(sampleContacts);
   const [messages, setMessages] = useState(sampleMessages);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(null);
 
-  const selected = contacts.find((contact) => contact.id === selectedId);
   // Datas ISO em UTC ordenam corretamente como texto.
   const sortedContacts = contacts.toSorted((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
   // As mensagens estão em ordem cronológica, então o Map termina com a última de cada contato.
   const lastMessages = new Map(messages.map((message) => [message.contactId, message]));
+  // Sem escolha do atendente, o CRM abre na conversa mais recente.
+  const selected = sortedContacts.find((contact) => contact.id === chosenId) ?? sortedContacts.at(0);
 
   function reply(body: string) {
     if (!selected) return;
@@ -28,12 +30,14 @@ export function Crm() {
       body,
       createdAt: new Date().toISOString(),
     };
-    setMessages((current) => [...current, message]);
-    updateSelected({ lastMessageAt: message.createdAt });
+    withViewTransition(() => {
+      setMessages((current) => [...current, message]);
+      updateSelected({ lastMessageAt: message.createdAt });
+    });
   }
 
   function updateSelected(changes: Partial<Pick<Contact, "status" | "lastMessageAt">>) {
-    setContacts((current) => current.map((contact) => (contact.id === selectedId ? { ...contact, ...changes } : contact)));
+    setContacts((current) => current.map((contact) => (contact.id === selected?.id ? { ...contact, ...changes } : contact)));
   }
 
   return (
@@ -49,8 +53,8 @@ export function Crm() {
         <ContactList
           contacts={sortedContacts}
           lastMessages={lastMessages}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
+          selectedId={selected?.id ?? null}
+          onSelect={setChosenId}
         />
       </aside>
       {selected ? (

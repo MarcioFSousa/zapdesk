@@ -43,7 +43,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full animate-pane-in flex-col">
       <header className="flex items-center gap-3 bg-forest-deep px-4 py-3 text-surface">
         <span className="grid size-9 place-items-center rounded-full bg-amber font-display font-semibold text-ink">
           z
@@ -52,7 +52,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
           <p className="font-medium">zapdesk</p>
           <p className="text-xs text-sage">online</p>
         </div>
-        <button type="button" onClick={onLeave} className="rounded-full px-3 py-1.5 text-xs text-sage hover:text-surface">
+        <button type="button" onClick={onLeave} className="press rounded-full px-3 py-1.5 text-xs text-sage hover:text-surface">
           Trocar contato
         </button>
       </header>
@@ -75,7 +75,7 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
 
   return (
     <form
-      className="flex h-full flex-col justify-end gap-4 p-6 text-surface"
+      className="flex h-full animate-pane-in flex-col justify-end gap-4 p-6 text-surface"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit({ name: name.trim(), phone: phone.trim() });
@@ -105,7 +105,7 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
           className="h-11 rounded-xl bg-surface px-3 font-mono text-[15px] text-ink placeholder:text-muted"
         />
       </label>
-      <button type="submit" className="h-11 rounded-full bg-amber font-medium text-ink">
+      <button type="submit" className="press h-11 rounded-full bg-amber font-medium text-ink">
         Começar conversa
       </button>
     </form>

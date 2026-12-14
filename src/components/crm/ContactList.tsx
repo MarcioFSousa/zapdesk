@@ -16,12 +16,12 @@ export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Pr
       {contacts.map((contact) => {
         const last = lastMessages.get(contact.id);
         return (
-          <li key={contact.id}>
+          <li key={contact.id} style={{ viewTransitionName: `contact-${contact.id}` }}>
             <button
               type="button"
               aria-current={contact.id === selectedId}
               onClick={() => onSelect(contact.id)}
-              className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-b border-line px-5 py-4 text-left transition-colors hover:bg-surface/60 aria-[current=true]:bg-surface"
+              className="grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-b border-line px-5 py-4 text-left transition-colors duration-200 ease-out hover:bg-surface/60 aria-[current=true]:bg-surface"
             >
               <span className="truncate font-medium">{contact.name}</span>
               <time dateTime={contact.lastMessageAt} className="justify-self-end font-mono text-xs text-muted">
@@ -33,7 +33,7 @@ export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Pr
               </span>
               <span className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</span>
               <span
-                className={`justify-self-end text-xs ${contact.status === "novo" ? "font-medium text-amber" : "text-muted"}`}
+                className={`justify-self-end text-xs transition-colors duration-300 ${contact.status === "novo" ? "font-medium text-amber" : "text-muted"}`}
               >
                 {statusLabel[contact.status]}
               </span>

@@ -34,7 +34,7 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
   }
 
   return (
-    <section className="@container flex min-h-0 flex-1 flex-col">
+    <section className="@container flex min-h-0 flex-1 animate-pane-in flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h2 className="font-display text-xl font-semibold">{contact.name}</h2>
@@ -74,9 +74,23 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
                 type="button"
                 onClick={suggest}
                 disabled={suggestion.status === "loading"}
-                className="h-10 shrink-0 rounded-full bg-forest px-4 text-sm font-medium text-surface transition-opacity disabled:opacity-60"
+                className="press h-10 w-44 shrink-0 rounded-full bg-forest text-sm font-medium text-surface"
               >
-                {suggestion.status === "loading" ? "Gerando…" : "✦ Sugerir resposta"}
+                {suggestion.status === "loading" ? (
+                  <span className="inline-flex items-center gap-1">
+                    Gerando
+                    {[0, 1, 2].map((dot) => (
+                      <span
+                        key={dot}
+                        aria-hidden
+                        className="size-1 animate-dot rounded-full bg-current opacity-30"
+                        style={{ animationDelay: `${dot * 150}ms` }}
+                      />
+                    ))}
+                  </span>
+                ) : (
+                  "✦ Sugerir resposta"
+                )}
               </button>
             }
           />
