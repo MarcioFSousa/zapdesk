@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDate, formatPhone, formatTime } from "./format";
+import { formatCount, formatDate, formatDay, formatInitials, formatPhone, formatTime } from "./format";
 
 describe("formatPhone", () => {
   it("formata celular brasileiro em E.164", () => {
@@ -39,5 +39,25 @@ describe("formatCount", () => {
   it("usa o plural para zero ou mais de um item", () => {
     expect(formatCount(0, "conversa", "conversas")).toBe("0 conversas");
     expect(formatCount(3, "conversa", "conversas")).toBe("3 conversas");
+  });
+});
+
+describe("formatDay", () => {
+  it("mostra dia e mês por extenso no fuso de São Paulo", () => {
+    expect(formatDay("2026-12-14T13:05:00Z")).toBe("14 de dezembro");
+  });
+});
+
+describe("formatInitials", () => {
+  it("usa a primeira letra do primeiro e do último nome", () => {
+    expect(formatInitials("ana maria ribeiro")).toBe("AR");
+  });
+
+  it("usa uma letra para nome único", () => {
+    expect(formatInitials("Ana")).toBe("A");
+  });
+
+  it("ignora espaços extras", () => {
+    expect(formatInitials("  Bruno   Matos ")).toBe("BM");
   });
 });
