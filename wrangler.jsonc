@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zapdesk",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // A segunda opção deixa o servidor chamar o próprio endereço, como o simulador faz com o webhook.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+}
