@@ -6,5 +6,6 @@
   // A segunda opção deixa o servidor chamar o próprio endereço, como o simulador faz com o webhook.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "routes": [{ "pattern": "zapdesk.mfsousa.dev", "custom_domain": true }],
   "observability": { "enabled": true }
 }
