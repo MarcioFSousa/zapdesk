@@ -5,6 +5,7 @@ export type MessageDirection = z.infer<typeof messageDirectionSchema>;
 
 export const messageBodySchema = z.string().trim().min(1, "Escreva a mensagem").max(4096, "Mensagem muito longa");
 export const replySchema = z.object({ body: messageBodySchema });
+export const suggestionSchema = z.object({ text: z.string() });
 
 export const messageSchema = z.object({
   id: z.uuid(),

@@ -5,7 +5,6 @@ import { Logo } from "@/components/Logo";
 import { api } from "@/lib/api";
 import { mergeById } from "@/lib/merge";
 import { listenToDatabase } from "@/lib/realtime";
-import { sampleSuggestion } from "@/lib/sample-data";
 import { withViewTransition } from "@/lib/view-transition";
 import type { Contact, ContactStatus } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
@@ -91,9 +90,8 @@ export function Crm() {
     setContacts((current) => mergeById(current, [contact]));
   }
 
-  // Simula a espera do modelo até a rota de sugestão existir.
-  function suggestSample() {
-    return new Promise<string>((resolve) => setTimeout(() => resolve(sampleSuggestion), 900));
+  async function suggestReply(contactId: string) {
+    return (await api.suggestReply(contactId)).text;
   }
 
   return (
@@ -137,7 +135,7 @@ export function Crm() {
               loaded={loadedIds.includes(selected.id)}
               onReply={(body) => reply(selected.id, body)}
               onStatusChange={(status) => changeStatus(selected.id, status)}
-              onSuggest={suggestSample}
+              onSuggest={() => suggestReply(selected.id)}
             />
           ) : (
             <p className="m-auto max-w-64 p-6 text-center text-muted">

@@ -4,6 +4,7 @@ import { Zap } from "lucide-react";
 import { useState } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
+import { ApiError } from "@/lib/api";
 import { formatPhone } from "@/lib/format";
 import type { Contact, ContactStatus } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
@@ -39,9 +40,10 @@ export function Conversation({ contact, messages, loaded, onReply, onStatusChang
       const text = await onSuggest();
       setDraft(text);
       setSuggestion({ status: "ready", text });
-    } catch {
+    } catch (error) {
       setSuggestion({ status: "idle" });
-      setError("Não foi possível gerar a sugestão. Tente de novo.");
+      // A API diz o motivo: falta a chave, passou do limite ou o modelo falhou.
+      setError(error instanceof ApiError ? error.message : "Não foi possível gerar a sugestão. Tente de novo.");
     }
   }
 
