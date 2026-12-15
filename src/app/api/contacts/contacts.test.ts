@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { changeStatus, listContacts } from "@/services/contacts";
 import { listMessages, replyToContact } from "@/services/messages";
+import { suggestReply } from "@/services/suggestion";
 import { GET as getMessages, POST as postReply } from "./[id]/messages/route";
 import { PATCH as patchStatus } from "./[id]/status/route";
+import { POST as postSuggestion } from "./[id]/suggestion/route";
 import { GET as getContacts } from "./route";
 
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/services/contacts", () => ({ listContacts: vi.fn(), changeStatus: vi.fn() }));
 vi.mock("@/services/messages", () => ({ listMessages: vi.fn(), replyToContact: vi.fn() }));
+vi.mock("@/services/suggestion", () => ({ suggestReply: vi.fn() }));
 
 const id = "6f1c2a9e-1b7d-4c3e-9a51-2f8d7e6b4a10";
 const now = "2026-12-15T12:00:00+00:00";
@@ -89,5 +92,29 @@ describe("PATCH /api/contacts/:id/status", () => {
 
   it("recusa status desconhecido com 400", async () => {
     expect((await patchStatus(request("PATCH", { status: "arquivado" }), context())).status).toBe(400);
+  });
+});
+
+describe("POST /api/contacts/:id/suggestion", () => {
+  it("devolve o texto sugerido", async () => {
+    vi.mocked(suggestReply).mockResolvedValue({ ok: true, text: "Oi, Ana!" });
+    const response = await postSuggestion(request("POST", {}), context());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ text: "Oi, Ana!" });
+    expect(suggestReply).toHaveBeenCalledWith(id);
+  });
+
+  it.each([
+    ["not_found", 404],
+    ["limit_reached", 429],
+    ["model_failed", 502],
+    ["no_key", 503],
+  ] as const)("traduz %s para %i, com um aviso para a tela", async (reason, status) => {
+    vi.mocked(suggestReply).mockResolvedValue({ ok: false, reason });
+    const response = await postSuggestion(request("POST", {}), context());
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
   });
 });
