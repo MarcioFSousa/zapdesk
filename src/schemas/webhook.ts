@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/phone";
+import { messageBodySchema } from "./message";
 
 export const webhookPayloadSchema = z.object({
   messageId: z.uuid(),
@@ -10,7 +11,7 @@ export const webhookPayloadSchema = z.object({
     context.addIssue({ code: "custom", message: "Telefone inválido" });
     return z.NEVER;
   }),
-  body: z.string().trim().min(1, "Escreva a mensagem").max(4096, "Mensagem muito longa"),
+  body: messageBodySchema,
 });
 export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
 

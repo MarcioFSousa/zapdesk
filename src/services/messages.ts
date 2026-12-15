@@ -3,39 +3,52 @@ import { z } from "zod";
 import { statusAfterMessage } from "@/lib/contact-status";
 import { supabaseAdmin } from "@/lib/supabase";
 import { contactSchema } from "@/schemas/contact";
+import { messageRowSchema, type Message } from "@/schemas/message";
 import type { WebhookPayload, WebhookResponse } from "@/schemas/webhook";
 
-const savedContact = contactSchema.pick({ id: true, status: true });
-const savedMessage = z.object({ created_at: z.string() });
+const savedContactSchema = contactSchema.pick({ id: true, status: true });
+type SavedContact = z.infer<typeof savedContactSchema>;
 
 /** Mensagem que chega do cliente: cria o contato pelo telefone, ou atualiza o nome se ele já existe. */
 export async function receiveMessage({ messageId, name, phone, body }: WebhookPayload): Promise<WebhookResponse> {
   const db = supabaseAdmin();
+  const saved = await db.from("contacts").upsert({ phone, name }, { onConflict: "phone" }).select("id, status").single().throwOnError();
+  const contact = savedContactSchema.parse(saved.data);
 
-  const contactResult = await db
-    .from("contacts")
-    .upsert({ phone, name }, { onConflict: "phone" })
-    .select("id, status")
-    .single()
-    .throwOnError();
-  const contact = savedContact.parse(contactResult.data);
-
-  const messageResult = await db
+  const { data } = await db
     .from("messages")
     .upsert({ id: messageId, contact_id: contact.id, direction: "inbound", body }, { ignoreDuplicates: true })
-    .select("created_at")
+    .select("*")
     .maybeSingle()
     .throwOnError();
   // A Meta reenvia quando não recebe confirmação. Mensagem repetida volta vazia e não muda mais nada.
-  if (!messageResult.data) return { contactId: contact.id };
-  const message = savedMessage.parse(messageResult.data);
-
-  // Por último, para o contato só subir na lista quando a mensagem já existe.
-  await db
-    .from("contacts")
-    .update({ status: statusAfterMessage(contact.status, "inbound"), last_message_at: message.created_at })
-    .eq("id", contact.id)
-    .throwOnError();
+  if (data) await updateContact(contact, messageRowSchema.parse(data));
 
   return { contactId: contact.id };
+}
+
+/** Resposta do atendente. Devolve null se o contato não existe. */
+export async function replyToContact(contactId: string, body: string): Promise<Message | null> {
+  const db = supabaseAdmin();
+  const found = await db.from("contacts").select("id, status").eq("id", contactId).maybeSingle().throwOnError();
+  if (!found.data) return null;
+
+  const { data } = await db.from("messages").insert({ contact_id: contactId, direction: "outbound", body }).select("*").single().throwOnError();
+  const message = messageRowSchema.parse(data);
+  await updateContact(savedContactSchema.parse(found.data), message);
+  return message;
+}
+
+export async function listMessages(contactId: string): Promise<Message[]> {
+  const { data } = await supabaseAdmin().from("messages").select("*").eq("contact_id", contactId).order("created_at").throwOnError();
+  return z.array(messageRowSchema).parse(data);
+}
+
+/** Roda depois de salvar a mensagem, para o contato só subir na lista quando ela já existe. */
+async function updateContact(contact: SavedContact, message: Message) {
+  await supabaseAdmin()
+    .from("contacts")
+    .update({ status: statusAfterMessage(contact.status, message.direction), last_message_at: message.createdAt })
+    .eq("id", contact.id)
+    .throwOnError();
 }
