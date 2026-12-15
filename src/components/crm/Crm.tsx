@@ -48,7 +48,7 @@ export function Crm() {
   return (
     <section
       aria-label="CRM"
-      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-side md:grid-cols-[19rem_1fr] md:grid-rows-1"
+      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-side md:grid-cols-[16rem_1fr] md:grid-rows-1 xl:grid-cols-[19rem_1fr]"
     >
       <aside className="flex min-h-0 flex-col max-md:max-h-72 max-md:border-b max-md:border-line">
         <header className="flex items-center gap-2.5 px-5 pt-4 pb-3">
@@ -71,12 +71,12 @@ export function Crm() {
         <div className="flex min-h-0 flex-1 overflow-hidden bg-surface md:rounded-2xl md:shadow-panel">
           {selected ? (
             <Conversation
-          key={selected.id}
-          contact={selected}
-          messages={messages.filter((message) => message.contactId === selected.id)}
-          onReply={reply}
-          onStatusChange={(status) => updateSelected({ status })}
-          onSuggest={suggestSample}
+              key={selected.id}
+              contact={selected}
+              messages={messages.filter((message) => message.contactId === selected.id)}
+              onReply={reply}
+              onStatusChange={(status) => updateSelected({ status })}
+              onSuggest={suggestSample}
             />
           ) : (
             <p className="m-auto p-6 text-muted">Escolha uma conversa para ver o histórico.</p>

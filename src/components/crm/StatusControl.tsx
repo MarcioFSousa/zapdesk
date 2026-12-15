@@ -27,7 +27,7 @@ export function StatusControl({ value, onChange }: Props) {
             status === value ? "font-medium text-ink" : "text-muted hover:text-ink"
           }`}
         >
-          <span aria-hidden className={`size-1.5 rounded-full max-sm:hidden ${statusDot[status]}`} />
+          <span aria-hidden className={`size-1.5 rounded-full @max-md:hidden ${statusDot[status]}`} />
           {statusLabel[status]}
         </button>
       ))}

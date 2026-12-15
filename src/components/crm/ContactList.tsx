@@ -31,20 +31,24 @@ export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Pr
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-surface/60 aria-[current=true]:bg-surface aria-[current=true]:shadow-raised"
             >
               <Avatar name={contact.name} />
-              <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-2 gap-y-0.5">
-                <span className="truncate text-sm font-medium">{contact.name}</span>
-                <time dateTime={contact.lastMessageAt} className="justify-self-end font-mono text-[11px] text-muted">
-                  {formatTime(contact.lastMessageAt)}
-                </time>
-                <span className="truncate text-[13px] text-muted">
-                  {last?.direction === "outbound" && "Você: "}
-                  {last?.body}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-medium">{contact.name}</span>
+                  <time dateTime={contact.lastMessageAt} className="font-mono text-[11px] text-muted">
+                    {formatTime(contact.lastMessageAt)}
+                  </time>
                 </span>
-                <span
-                  className={`inline-flex items-center gap-1 justify-self-end rounded-full px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 ${statusChip[contact.status]}`}
-                >
-                  <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                  {statusLabel[contact.status]}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[13px] text-muted">
+                    {last?.direction === "outbound" && "Você: "}
+                    {last?.body}
+                  </span>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 ${statusChip[contact.status]}`}
+                  >
+                    <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                    {statusLabel[contact.status]}
+                  </span>
                 </span>
               </span>
             </button>

@@ -105,6 +105,7 @@
     box-shadow: 0 1px 2px rgb(16 35 26 / 0.06);
     font-size: 0.875rem;
     font-weight: 500;
+    white-space: nowrap;
   }
   .ai-button::before {
     content: "";
@@ -155,9 +156,12 @@
   scrollbar-color: var(--color-line) transparent;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-petrol);
-  outline-offset: 2px;
+/* Na camada base para os utilitários vencerem: CSS fora de camada ignora um outline-none no componente. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-petrol);
+    outline-offset: 2px;
+  }
 }
 
 ::view-transition-group(*) {
@@ -173,6 +177,8 @@
 /* Duração mínima em vez de "none": cada animação termina na hora, já no estado final. */
 @media (prefers-reduced-motion: reduce) {
   *,
+  ::before,
+  ::after,
   ::view-transition-group(*) {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
