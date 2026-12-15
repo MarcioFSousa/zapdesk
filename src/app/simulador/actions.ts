@@ -1,7 +1,8 @@
 "use server";
 
 import { readEnv } from "@/lib/env";
-import { webhookResponseSchema, type WebhookPayload, type WebhookResponse } from "@/schemas/webhook";
+import { webhookPayloadSchema, webhookResponseSchema, type WebhookPayload, type WebhookResponse } from "@/schemas/webhook";
+import { findConversation } from "@/services/messages";
 
 /** Faz o papel da Meta: roda no servidor, guarda o segredo e entrega no webhook, que é quem valida os dados. */
 export async function sendToWebhook(message: WebhookPayload): Promise<WebhookResponse | null> {
@@ -18,4 +19,9 @@ export async function sendToWebhook(message: WebhookPayload): Promise<WebhookRes
     console.error("Falha ao entregar a mensagem do simulador", error);
     return null;
   }
+}
+
+/** O que o aparelho já teria guardado: a conversa deste telefone com a loja. */
+export async function openConversation(phone: string) {
+  return findConversation(webhookPayloadSchema.shape.phone.parse(phone));
 }

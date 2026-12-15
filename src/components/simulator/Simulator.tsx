@@ -1,13 +1,15 @@
 "use client";
 
 import { BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
-import { useState, type ComponentProps } from "react";
+import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import { z } from "zod";
-import { sendToWebhook } from "@/app/simulador/actions";
+import { openConversation, sendToWebhook } from "@/app/simulador/actions";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { Logo } from "@/components/Logo";
 import { formatPhone } from "@/lib/format";
+import { mergeById } from "@/lib/merge";
+import { listenToDatabase } from "@/lib/realtime";
 import type { Message } from "@/schemas/message";
 import { webhookPayloadSchema } from "@/schemas/webhook";
 
@@ -59,9 +61,36 @@ function StatusBar({ light }: { light: boolean }) {
 
 function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
+  // Cliente novo só ganha contato no CRM depois da primeira mensagem.
+  const [contactId, setContactId] = useState<string | null>(null);
   const [pendingIds, setPendingIds] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
+
+  const loadHistory = useEffectEvent(() => {
+    openConversation(customer.phone)
+      .then((conversation) => {
+        if (!conversation) return;
+        setContactId(conversation.contactId);
+        // O histórico vem antes do que foi digitado enquanto ele carregava.
+        setMessages((current) => mergeById(conversation.messages, current));
+      })
+      // Sem histórico dá para conversar do mesmo jeito. Se o servidor caiu, o envio avisa.
+      .catch(() => {});
+  });
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  useEffect(() => {
+    if (!contactId) return;
+    return listenToDatabase({
+      contactId,
+      onConnect: () => loadHistory(),
+      onMessage: (message) => setMessages((current) => mergeById(current, [message])),
+    });
+  }, [contactId]);
 
   async function send() {
     const message: Message = {
@@ -79,7 +108,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
     // O catch cobre o navegador sem conexão, quando a função nem chega ao servidor.
     const saved = await sendToWebhook({ ...customer, messageId: message.id, body: message.body }).catch(() => null);
     setPendingIds((current) => current.filter((id) => id !== message.id));
-    if (saved) return;
+    if (saved) return setContactId(saved.contactId);
 
     // Não entregou: o texto volta para o campo, a menos que o cliente já esteja escrevendo outro.
     setMessages((current) => current.filter(({ id }) => id !== message.id));

@@ -8,6 +8,7 @@ import type { WebhookPayload, WebhookResponse } from "@/schemas/webhook";
 
 const savedContactSchema = contactSchema.pick({ id: true, status: true });
 type SavedContact = z.infer<typeof savedContactSchema>;
+type Conversation = { contactId: string; messages: Message[] };
 
 /** Mensagem que chega do cliente: cria o contato pelo telefone, ou atualiza o nome se ele já existe. */
 export async function receiveMessage({ messageId, name, phone, body }: WebhookPayload): Promise<WebhookResponse> {
@@ -37,6 +38,14 @@ export async function replyToContact(contactId: string, body: string): Promise<M
   const message = messageRowSchema.parse(data);
   await updateContact(savedContactSchema.parse(found.data), message);
   return message;
+}
+
+/** Histórico de quem volta ao simulador com o mesmo telefone. Devolve null se é a primeira vez. */
+export async function findConversation(phone: string): Promise<Conversation | null> {
+  const { data } = await supabaseAdmin().from("contacts").select("id").eq("phone", phone).maybeSingle().throwOnError();
+  if (!data) return null;
+  const { id } = savedContactSchema.pick({ id: true }).parse(data);
+  return { contactId: id, messages: await listMessages(id) };
 }
 
 export async function listMessages(contactId: string): Promise<Message[]> {
