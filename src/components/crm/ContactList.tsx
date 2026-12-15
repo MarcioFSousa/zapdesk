@@ -8,10 +8,12 @@ type Props = {
   contacts: Contact[];
   lastMessages: Map<string, Message>;
   selectedId: string | null;
+  /** Última mensagem de cliente que chegou em tempo real. */
+  arrival: Message | null;
   onSelect: (id: string) => void;
 };
 
-export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Props) {
+export function ContactList({ contacts, lastMessages, selectedId, arrival, onSelect }: Props) {
   return (
     <ul className="flex flex-col gap-0.5 overflow-y-auto px-2 pb-2">
       {contacts.map((contact, index) => {
@@ -20,9 +22,13 @@ export function ContactList({ contacts, lastMessages, selectedId, onSelect }: Pr
           // Cada linha entra ao montar: na abertura, em cascata; depois, só o contato novo que chegar.
           <li
             key={contact.id}
-            className="animate-pane-in"
+            className="relative animate-pane-in"
             style={{ viewTransitionName: `contact-${contact.id}`, animationDelay: `${index * 40}ms` }}
           >
+            {/* A key nova reinicia o brilho a cada mensagem. */}
+            {arrival?.contactId === contact.id && (
+              <span key={arrival.id} aria-hidden className="pointer-events-none absolute inset-0 z-10 animate-arrival rounded-xl bg-mint/25 opacity-0" />
+            )}
             {/* Sem transição no hover: a lista é percorrida o dia todo e o destaque precisa acompanhar o mouse na hora. */}
             <button
               type="button"

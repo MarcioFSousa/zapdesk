@@ -8,7 +8,8 @@ type Props = { contact: Contact; messages: Message[] };
 
 export function ContactDetails({ contact, messages }: Props) {
   const received = messages.filter((message) => message.direction === "inbound").length;
-  const waiting = messages.at(-1)?.direction === "inbound";
+  const closed = contact.status === "fechado";
+  const waiting = !closed && messages.at(-1)?.direction === "inbound";
 
   return (
     <aside aria-label="Detalhes do contato" className="hidden w-64 shrink-0 border-l border-line p-5 @2xl:block">
@@ -24,7 +25,7 @@ export function ContactDetails({ contact, messages }: Props) {
           {formatCount(received, "recebida", "recebidas")}, {formatCount(messages.length - received, "enviada", "enviadas")}
         </Detail>
         <Detail icon={Clock} label="Situação">
-          <span className={waiting ? "font-medium text-atendimento" : ""}>{waiting ? "Aguardando resposta" : "Respondida"}</span>
+          <span className={waiting ? "font-medium text-atendimento" : ""}>{closed ? "Encerrada" : waiting ? "Aguardando resposta" : "Respondida"}</span>
         </Detail>
       </dl>
     </aside>

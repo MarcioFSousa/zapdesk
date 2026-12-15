@@ -15,28 +15,55 @@ import { StatusControl } from "./StatusControl";
 type Props = {
   contact: Contact;
   messages: Message[];
-  onReply: (body: string) => void;
-  onStatusChange: (status: ContactStatus) => void;
+  /** Falso enquanto só a última mensagem, que veio com a lista, é conhecida. */
+  loaded: boolean;
+  onReply: (body: string) => Promise<void>;
+  onStatusChange: (status: ContactStatus) => Promise<void>;
   onSuggest: () => Promise<string>;
 };
 
-type Suggestion = { status: "idle" } | { status: "loading" } | { status: "ready"; text: string } | { status: "error" };
+type Suggestion = { status: "idle" } | { status: "loading" } | { status: "ready"; text: string };
 
-export function Conversation({ contact, messages, onReply, onStatusChange, onSuggest }: Props) {
+export function Conversation({ contact, messages, loaded, onReply, onStatusChange, onSuggest }: Props) {
   const [draft, setDraft] = useState("");
   const [suggestion, setSuggestion] = useState<Suggestion>({ status: "idle" });
+  const [error, setError] = useState<string | null>(null);
   // Se o atendente mexe no texto, a resposta passa a ser dele e o aviso da IA some.
   const aiDraft = suggestion.status === "ready" && draft === suggestion.text;
 
   // A IA escreve no próprio campo: nada sai sem o atendente revisar e apertar Enviar.
   async function suggest() {
     setSuggestion({ status: "loading" });
+    setError(null);
     try {
       const text = await onSuggest();
       setDraft(text);
       setSuggestion({ status: "ready", text });
     } catch {
-      setSuggestion({ status: "error" });
+      setSuggestion({ status: "idle" });
+      setError("Não foi possível gerar a sugestão. Tente de novo.");
+    }
+  }
+
+  async function reply() {
+    const body = draft.trim();
+    setDraft("");
+    setError(null);
+    try {
+      await onReply(body);
+    } catch {
+      // O texto volta para o campo, a menos que o atendente já esteja escrevendo outro.
+      setDraft((current) => current || body);
+      setError("Não foi possível enviar a resposta. Tente de novo.");
+    }
+  }
+
+  async function changeStatus(status: ContactStatus) {
+    setError(null);
+    try {
+      await onStatusChange(status);
+    } catch {
+      setError("Não foi possível mudar o status. Tente de novo.");
     }
   }
 
@@ -51,23 +78,20 @@ export function Conversation({ contact, messages, onReply, onStatusChange, onSug
             <p className="font-mono text-xs text-muted">{formatPhone(contact.phone)}</p>
           </div>
         </div>
-        <StatusControl value={contact.status} onChange={onStatusChange} />
+        <StatusControl value={contact.status} onChange={changeStatus} />
       </header>
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <MessageList messages={messages} ownDirection="outbound" tone="desk" />
-          {suggestion.status === "error" && (
+          {loaded ? <MessageList messages={messages} ownDirection="outbound" tone="desk" /> : <div className="flex-1" />}
+          {error && (
             <p role="alert" className="mx-4 mb-3 text-sm text-danger">
-              Não foi possível gerar a sugestão. Tente de novo.
+              {error}
             </p>
           )}
           <Composer
             value={draft}
             onChange={setDraft}
-            onSend={() => {
-              onReply(draft.trim());
-              setDraft("");
-            }}
+            onSend={reply}
             placeholder="Escreva a resposta"
             tone="desk"
             busy={suggestion.status === "loading"}

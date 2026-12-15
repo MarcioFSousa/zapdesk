@@ -6,5 +6,6 @@ export function withViewTransition(update: () => void) {
     update();
     return;
   }
-  document.startViewTransition(() => flushSync(update));
+  // Se outra transição começa antes desta acabar, o navegador pula a primeira e avisa com um erro. A tela já está certa.
+  document.startViewTransition(() => flushSync(update)).ready.catch(() => {});
 }

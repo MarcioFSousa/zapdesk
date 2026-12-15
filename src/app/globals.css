@@ -38,6 +38,7 @@
 
   --animate-message-in: message-in 200ms var(--ease-out);
   --animate-pane-in: pane-in 220ms var(--ease-out) backwards;
+  --animate-arrival: arrival 1.2s var(--ease-out);
 
   @keyframes message-in {
     from {
@@ -45,6 +46,12 @@
       transform: translateY(8px) scale(0.96);
     }
   }
+  @keyframes arrival {
+    from {
+      opacity: 1;
+    }
+  }
+
   @keyframes pane-in {
     from {
       opacity: 0;
