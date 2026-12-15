@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 const envSchema = z.object({
-  SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().min(1),
   WEBHOOK_URL: z.url(),
   WEBHOOK_SECRET: z.string().min(16),
