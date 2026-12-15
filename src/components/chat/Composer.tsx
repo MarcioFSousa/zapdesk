@@ -29,6 +29,7 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action, n
       disabled={busy}
       aria-label={placeholder}
       rows={1}
+      maxLength={4096}
       value={value}
       placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}

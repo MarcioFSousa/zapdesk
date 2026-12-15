@@ -2,13 +2,18 @@
 
 import { BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
+import { z } from "zod";
+import { sendToWebhook } from "@/app/simulador/actions";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { Logo } from "@/components/Logo";
 import { formatPhone } from "@/lib/format";
 import type { Message } from "@/schemas/message";
+import { webhookPayloadSchema } from "@/schemas/webhook";
 
-type Customer = { name: string; phone: string };
+// As mesmas regras do webhook: o erro aparece já na entrada, e não na primeira mensagem.
+const customerSchema = webhookPayloadSchema.pick({ name: true, phone: true });
+type Customer = z.infer<typeof customerSchema>;
 
 export function Simulator() {
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -54,20 +59,32 @@ function StatusBar({ light }: { light: boolean }) {
 
 function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
+  const [failed, setFailed] = useState(false);
 
-  function send() {
-    setMessages((current) => [
-      ...current,
-      {
-        id: crypto.randomUUID(),
-        contactId: crypto.randomUUID(),
-        direction: "inbound",
-        body: draft.trim(),
-        createdAt: new Date().toISOString(),
-      },
-    ]);
+  async function send() {
+    const message: Message = {
+      id: crypto.randomUUID(),
+      contactId: crypto.randomUUID(),
+      direction: "inbound",
+      body: draft.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    setMessages((current) => [...current, message]);
+    setPendingIds((current) => [...current, message.id]);
     setDraft("");
+    setFailed(false);
+
+    // O catch cobre o navegador sem conexão, quando a função nem chega ao servidor.
+    const saved = await sendToWebhook({ ...customer, body: message.body }).catch(() => null);
+    setPendingIds((current) => current.filter((id) => id !== message.id));
+    if (saved) return;
+
+    // Não entregou: o texto volta para o campo, a menos que o cliente já esteja escrevendo outro.
+    setMessages((current) => current.filter(({ id }) => id !== message.id));
+    setDraft((current) => current || message.body);
+    setFailed(true);
   }
 
   return (
@@ -96,7 +113,12 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
       {messages.length === 0 ? (
         <p className="m-auto max-w-56 text-center text-sm text-muted">Sua mensagem chega direto no CRM da loja.</p>
       ) : (
-        <MessageList messages={messages} ownDirection="inbound" tone="phone" />
+        <MessageList messages={messages} ownDirection="inbound" tone="phone" pendingIds={pendingIds} />
+      )}
+      {failed && (
+        <p role="alert" className="px-4 pb-1 text-center text-xs text-danger">
+          Não foi possível enviar. Tente de novo.
+        </p>
       )}
       <Composer value={draft} onChange={setDraft} onSend={send} placeholder="Mensagem" tone="phone" />
     </div>
@@ -106,13 +128,16 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
 function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [errors, setErrors] = useState<{ name?: string[]; phone?: string[] }>({});
 
   return (
     <form
       className="flex h-full animate-pane-in flex-col bg-surface px-6 pt-16 pb-8"
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit({ name: name.trim(), phone: phone.trim() });
+        const result = customerSchema.safeParse({ name, phone });
+        if (result.success) onSubmit(result.data);
+        else setErrors(z.flattenError(result.error).fieldErrors);
       }}
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
@@ -121,10 +146,19 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
         <p className="text-sm text-balance text-muted">Seu nome e telefone identificam a conversa no CRM.</p>
       </div>
       <div className="flex flex-col gap-3">
-        <Field icon={UserRound} label="Nome" required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
+        <Field
+          icon={UserRound}
+          label="Nome"
+          error={errors.name?.[0]}
+          required
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          autoComplete="name"
+        />
         <Field
           icon={Phone}
           label="Telefone com DDD"
+          error={errors.phone?.[0]}
           required
           type="tel"
           value={phone}
@@ -141,7 +175,9 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
   );
 }
 
-function Field({ icon: Icon, label, className = "", ...input }: { icon: LucideIcon; label: string } & ComponentProps<"input">) {
+type FieldProps = { icon: LucideIcon; label: string; error?: string } & ComponentProps<"input">;
+
+function Field({ icon: Icon, label, error, className = "", ...input }: FieldProps) {
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium">
       {label}
@@ -149,9 +185,15 @@ function Field({ icon: Icon, label, className = "", ...input }: { icon: LucideIc
         <Icon aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
         <input
           {...input}
-          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-[15px] font-normal ring-1 ring-line placeholder:text-muted ${className}`}
+          aria-invalid={error !== undefined}
+          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-[15px] font-normal ring-1 ring-line placeholder:text-muted aria-invalid:ring-danger ${className}`}
         />
       </span>
+      {error && (
+        <span role="alert" className="text-xs font-normal text-danger">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

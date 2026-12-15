@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, Clock } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { formatDate, formatDay, formatTime } from "@/lib/format";
 import type { Message, MessageDirection } from "@/schemas/message";
@@ -9,6 +9,7 @@ type Props = {
   messages: Message[];
   ownDirection: MessageDirection;
   tone: "phone" | "desk";
+  pendingIds?: string[];
 };
 
 const styles = {
@@ -20,7 +21,7 @@ const styles = {
   },
 };
 
-export function MessageList({ messages, ownDirection, tone }: Props) {
+export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: Props) {
   // Só anima o que chegou depois da abertura: o histórico inicial aparece parado.
   const [initialIds] = useState(() => new Set(messages.map((message) => message.id)));
   const listRef = useRef<HTMLOListElement>(null);
@@ -52,7 +53,13 @@ export function MessageList({ messages, ownDirection, tone }: Props) {
               <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
               <span className="flex items-center gap-1 self-end font-mono text-[11px] opacity-70">
                 <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
-                {own && tone === "phone" && <CheckCheck aria-label="Entregue" className="size-3.5" />}
+                {own &&
+                  tone === "phone" &&
+                  (pendingIds.includes(message.id) ? (
+                    <Clock aria-label="Enviando" className="size-3" />
+                  ) : (
+                    <CheckCheck aria-label="Entregue" className="size-3.5" />
+                  ))}
               </span>
             </li>
           </Fragment>
