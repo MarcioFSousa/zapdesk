@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const messageDirectionSchema = z.enum(["inbound", "outbound"]);
+const messageDirectionSchema = z.enum(["inbound", "outbound"]);
 export type MessageDirection = z.infer<typeof messageDirectionSchema>;
 
 export const messageBodySchema = z.string().trim().min(1, "Escreva a mensagem").max(4096, "Mensagem muito longa");
