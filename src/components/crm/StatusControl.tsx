@@ -1,5 +1,6 @@
 "use client";
 
+import { canChangeStatus } from "@/lib/contact-status";
 import { contactStatusSchema, type ContactStatus } from "@/schemas/contact";
 import { statusDot, statusLabel } from "./status";
 
@@ -22,9 +23,12 @@ export function StatusControl({ value, onChange }: Props) {
           type="button"
           role="radio"
           aria-checked={status === value}
-          onClick={() => onChange(status)}
+          disabled={status !== value && !canChangeStatus(value, status)}
+          onClick={() => {
+            if (status !== value) onChange(status);
+          }}
           className={`press relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] whitespace-nowrap ${
-            status === value ? "font-medium text-ink" : "text-muted hover:text-ink"
+            status === value ? "font-medium text-ink" : "text-muted enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
           }`}
         >
           <span aria-hidden className={`size-1.5 rounded-full @max-md:hidden ${statusDot[status]}`} />
