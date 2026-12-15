@@ -193,7 +193,7 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           autoComplete="tel"
-          placeholder="11 98765-4321"
+          placeholder="11 91234-5678"
           className="font-mono"
         />
         <button type="submit" className="btn-primary mt-2 h-11 w-full">
