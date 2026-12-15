@@ -1,0 +1,38 @@
+# Supabase local: só banco, API, tempo real e o painel. O resto fica desligado porque o projeto não usa.
+project_id = "zapdesk"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+# Não há login: fica ligado porque é ele que faz a CLI mostrar as chaves da API.
+[auth]
+enabled = true
+enable_signup = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[local_smtp]
+enabled = false
