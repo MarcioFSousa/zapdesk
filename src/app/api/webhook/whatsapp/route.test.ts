@@ -5,8 +5,9 @@ import { POST } from "./route";
 vi.mock("@/lib/env", () => ({ readEnv: () => ({ WEBHOOK_SECRET: "segredo-de-teste" }) }));
 vi.mock("@/services/messages", () => ({ receiveMessage: vi.fn() }));
 
-const saved = { contactId: "6f1c2a9e-1b7d-4c3e-9a51-2f8d7e6b4a10", messageId: "a1b2c3d4-0001-4000-8000-000000000001" };
-const payload = { name: " Ana Ribeiro ", phone: "(11) 98765-4321", body: " Oi! " };
+const messageId = "a1b2c3d4-0001-4000-8000-000000000001";
+const saved = { contactId: "6f1c2a9e-1b7d-4c3e-9a51-2f8d7e6b4a10" };
+const payload = { messageId, name: " Ana Ribeiro ", phone: "(11) 98765-4321", body: " Oi! " };
 
 function post(body: string, secret = "segredo-de-teste") {
   return POST(new Request("http://localhost/api/webhook/whatsapp", { method: "POST", headers: { "x-webhook-secret": secret }, body }));
@@ -22,7 +23,7 @@ describe("POST /api/webhook/whatsapp", () => {
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(saved);
-    expect(receiveMessage).toHaveBeenCalledWith({ name: "Ana Ribeiro", phone: "+5511987654321", body: "Oi!" });
+    expect(receiveMessage).toHaveBeenCalledWith({ messageId, name: "Ana Ribeiro", phone: "+5511987654321", body: "Oi!" });
   });
 
   it("recusa segredo errado com 401, sem salvar", async () => {
@@ -33,6 +34,7 @@ describe("POST /api/webhook/whatsapp", () => {
   });
 
   it.each([
+    ["messageId", { ...payload, messageId: "1" }],
     ["phone", { ...payload, phone: "123" }],
     ["name", { ...payload, name: "  " }],
     ["body", { ...payload, body: "" }],
