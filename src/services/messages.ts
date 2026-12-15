@@ -6,10 +6,10 @@ import { contactSchema } from "@/schemas/contact";
 import type { WebhookPayload, WebhookResponse } from "@/schemas/webhook";
 
 const savedContact = contactSchema.pick({ id: true, status: true });
-const savedMessage = z.object({ id: z.uuid(), created_at: z.string() });
+const savedMessage = z.object({ created_at: z.string() });
 
 /** Mensagem que chega do cliente: cria o contato pelo telefone, ou atualiza o nome se ele já existe. */
-export async function receiveMessage({ name, phone, body }: WebhookPayload): Promise<WebhookResponse> {
+export async function receiveMessage({ messageId, name, phone, body }: WebhookPayload): Promise<WebhookResponse> {
   const db = supabaseAdmin();
 
   const contactResult = await db
@@ -22,10 +22,12 @@ export async function receiveMessage({ name, phone, body }: WebhookPayload): Pro
 
   const messageResult = await db
     .from("messages")
-    .insert({ contact_id: contact.id, direction: "inbound", body })
-    .select("id, created_at")
-    .single()
+    .upsert({ id: messageId, contact_id: contact.id, direction: "inbound", body }, { ignoreDuplicates: true })
+    .select("created_at")
+    .maybeSingle()
     .throwOnError();
+  // A Meta reenvia quando não recebe confirmação. Mensagem repetida volta vazia e não muda mais nada.
+  if (!messageResult.data) return { contactId: contact.id };
   const message = savedMessage.parse(messageResult.data);
 
   // Por último, para o contato só subir na lista quando a mensagem já existe.
@@ -35,5 +37,5 @@ export async function receiveMessage({ name, phone, body }: WebhookPayload): Pro
     .eq("id", contact.id)
     .throwOnError();
 
-  return { contactId: contact.id, messageId: message.id };
+  return { contactId: contact.id };
 }

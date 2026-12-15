@@ -77,7 +77,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
     setFailed(false);
 
     // O catch cobre o navegador sem conexão, quando a função nem chega ao servidor.
-    const saved = await sendToWebhook({ ...customer, body: message.body }).catch(() => null);
+    const saved = await sendToWebhook({ ...customer, messageId: message.id, body: message.body }).catch(() => null);
     setPendingIds((current) => current.filter((id) => id !== message.id));
     if (saved) return;
 
