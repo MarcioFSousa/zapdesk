@@ -47,6 +47,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# instruções geradas pelo next dev para ferramentas de terceiros
-AGENTS.md
+# atalho local que só aponta para o AGENTS.md
 CLAUDE.md
