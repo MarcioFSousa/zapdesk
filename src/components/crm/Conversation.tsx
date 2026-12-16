@@ -112,7 +112,7 @@ export function Conversation({ contact, messages, loaded, onReply, onStatusChang
             }
           />
         </div>
-        <ContactDetails contact={contact} messages={messages} />
+        <ContactDetails contact={contact} messages={messages} loaded={loaded} />
       </div>
     </section>
   );

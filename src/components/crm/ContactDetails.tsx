@@ -4,9 +4,9 @@ import { formatCount, formatDate, formatPhone } from "@/lib/format";
 import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
 
-type Props = { contact: Contact; messages: Message[] };
+type Props = { contact: Contact; messages: Message[]; loaded: boolean };
 
-export function ContactDetails({ contact, messages }: Props) {
+export function ContactDetails({ contact, messages, loaded }: Props) {
   const received = messages.filter((message) => message.direction === "inbound").length;
   const closed = contact.status === "fechado";
   const waiting = !closed && messages.at(-1)?.direction === "inbound";
@@ -22,7 +22,8 @@ export function ContactDetails({ contact, messages }: Props) {
           <span className="font-mono">{formatDate(contact.createdAt)}</span>
         </Detail>
         <Detail icon={MessagesSquare} label="Mensagens">
-          {formatCount(received, "recebida", "recebidas")}, {formatCount(messages.length - received, "enviada", "enviadas")}
+          {/* Antes do histórico só existe a última mensagem, e a conta sairia errada. */}
+          {loaded ? `${formatCount(received, "recebida", "recebidas")}, ${formatCount(messages.length - received, "enviada", "enviadas")}` : "…"}
         </Detail>
         <Detail icon={Clock} label="Situação">
           <span className={waiting ? "font-medium text-atendimento" : ""}>{closed ? "Encerrada" : waiting ? "Aguardando resposta" : "Respondida"}</span>

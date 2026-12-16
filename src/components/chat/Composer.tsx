@@ -17,15 +17,19 @@ type Props = {
 export function Composer({ value, onChange, onSend, placeholder, tone, action, note, busy = false }: Props) {
   const canSend = value.trim().length > 0 && !busy;
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const wasBusy = useRef(false);
 
   // O campo fica travado enquanto a IA escreve; quando ela termina, o cursor volta para revisar o texto.
+  // Só nessa hora: ao abrir a conversa, o CRM tiraria o cursor de quem digita no celular ao lado.
   useEffect(() => {
-    if (!busy) fieldRef.current?.focus();
+    if (wasBusy.current && !busy) fieldRef.current?.focus();
+    wasBusy.current = busy;
   }, [busy]);
 
   const field = (
     <textarea
       ref={fieldRef}
+      autoFocus={tone === "phone"}
       disabled={busy}
       aria-label={placeholder}
       rows={1}
