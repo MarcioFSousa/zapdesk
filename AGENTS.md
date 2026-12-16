@@ -23,7 +23,7 @@ Valem para todo código deste repositório, escrito por mim ou com IA.
 ## Interface
 
 - Toda animação respeita `prefers-reduced-motion`.
-- Trocar de conversa e passar o mouse na lista não animam: são as ações mais repetidas do atendente.
+- Trocar de conversa anima em até 250 ms e nunca segura o clique. Passar o mouse na lista não anima: o destaque acompanha na hora.
 
 ## Git
 

@@ -14,8 +14,18 @@ type Props = {
 };
 
 export function ContactList({ contacts, lastMessages, selectedId, arrival, onSelect }: Props) {
+  const selectedIndex = contacts.findIndex((contact) => contact.id === selectedId);
+
   return (
-    <ul className="flex flex-col gap-0.5 overflow-y-auto px-2 pb-2">
+    <ul className="relative flex flex-col gap-0.5 overflow-y-auto px-2 pb-2">
+      {/* Um destaque só, que desliza até a conversa aberta, como no status. As linhas têm a mesma altura (h-16) e 2px entre elas. */}
+      {selectedIndex >= 0 && (
+        <li
+          aria-hidden
+          className="contact-highlight pointer-events-none absolute inset-x-2 top-0 h-16 rounded-xl bg-surface shadow-raised transition-[transform,opacity] duration-250 ease-out starting:opacity-0"
+          style={{ transform: `translateY(calc(${selectedIndex} * (100% + 2px)))`, viewTransitionName: "contact-highlight" }}
+        />
+      )}
       {contacts.map((contact, index) => {
         const last = lastMessages.get(contact.id);
         return (
@@ -34,7 +44,7 @@ export function ContactList({ contacts, lastMessages, selectedId, arrival, onSel
               type="button"
               aria-current={contact.id === selectedId}
               onClick={() => onSelect(contact.id)}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-surface/60 aria-[current=true]:bg-surface aria-[current=true]:shadow-raised"
+              className="flex h-16 w-full items-center gap-3 rounded-xl px-3 text-left transition-transform duration-160 ease-out hover:bg-surface/60 active:scale-[0.98]"
             >
               <Avatar name={contact.name} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

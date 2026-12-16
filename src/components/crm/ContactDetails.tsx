@@ -14,7 +14,7 @@ export function ContactDetails({ contact, messages, loaded }: Props) {
   return (
     <aside aria-label="Detalhes do contato" className="hidden w-64 shrink-0 border-l border-line p-5 @2xl:block">
       <h3 className="mb-4 text-xs font-medium text-muted">Detalhes</h3>
-      <dl className="flex flex-col gap-4 text-sm">
+      <dl className="flex animate-pane-in flex-col gap-4 text-sm">
         <Detail icon={Phone} label="Telefone">
           <span className="font-mono">{formatPhone(contact.phone)}</span>
         </Detail>

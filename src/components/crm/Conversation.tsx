@@ -70,10 +70,10 @@ export function Conversation({ contact, messages, loaded, onReply, onStatusChang
   }
 
   return (
-    // Sem animação de entrada: trocar de conversa é a ação mais repetida do atendente.
+    // Ao trocar de conversa entra só o que mudou: nome, mensagens e detalhes. O campo de resposta fica parado.
     <section className="@container flex min-h-0 flex-1 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <div className="flex items-center gap-3">
+        <div className="flex animate-pane-in items-center gap-3">
           <Avatar name={contact.name} />
           <div>
             <h2 className="font-display leading-tight font-semibold">{contact.name}</h2>
@@ -86,7 +86,7 @@ export function Conversation({ contact, messages, loaded, onReply, onStatusChang
         <div className="flex min-w-0 flex-1 flex-col">
           {loaded ? <MessageList messages={messages} ownDirection="outbound" tone="desk" /> : <div className="flex-1" />}
           {error && (
-            <p role="alert" className="mx-4 mb-3 text-sm text-danger">
+            <p role="alert" className="mx-4 mb-3 animate-pane-in text-sm text-danger">
               {error}
             </p>
           )}

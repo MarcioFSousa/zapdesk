@@ -1,6 +1,6 @@
 "use client";
 
-import { BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
+import { ArrowRight, BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import { z } from "zod";
 import { openConversation, sendToWebhook } from "@/app/simulador/actions";
@@ -130,9 +130,9 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
         <button
           type="button"
           onClick={onLeave}
-          className="press inline-flex h-7 items-center gap-1 rounded-full bg-white/10 px-2.5 text-xs text-white/90 hover:bg-white/15"
+          className="group press inline-flex h-7 items-center gap-1 rounded-full bg-white/10 px-2.5 text-xs text-white/90 hover:bg-white/15"
         >
-          <Repeat2 aria-hidden className="size-3.5" />
+          <Repeat2 aria-hidden className="size-3.5 transition-transform duration-260 ease-spring group-hover:rotate-180" />
           Trocar contato
         </button>
       </header>
@@ -145,7 +145,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
         <MessageList messages={messages} ownDirection="inbound" tone="phone" pendingIds={pendingIds} />
       )}
       {failed && (
-        <p role="alert" className="px-4 pb-1 text-center text-xs text-danger">
+        <p role="alert" className="animate-pane-in px-4 pb-1 text-center text-xs text-danger">
           Não foi possível enviar. Tente de novo.
         </p>
       )}
@@ -196,8 +196,9 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
           placeholder="11 91234-5678"
           className="font-mono"
         />
-        <button type="submit" className="btn-primary mt-2 h-11 w-full">
+        <button type="submit" className="group btn-primary mt-2 h-11 w-full">
           Começar conversa
+          <ArrowRight aria-hidden className="size-4 transition-transform duration-260 ease-spring group-hover:translate-x-1" />
         </button>
       </div>
     </form>
@@ -215,11 +216,11 @@ function Field({ icon: Icon, label, error, className = "", ...input }: FieldProp
         <input
           {...input}
           aria-invalid={error !== undefined}
-          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-base font-normal ring-1 ring-line placeholder:text-muted aria-invalid:ring-danger md:text-[15px] ${className}`}
+          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-base font-normal ring-1 ring-line transition-shadow duration-200 ease-out placeholder:text-muted aria-invalid:ring-danger md:text-[15px] ${className}`}
         />
       </span>
       {error && (
-        <span role="alert" className="text-xs font-normal text-danger">
+        <span role="alert" className="animate-pane-in text-xs font-normal text-danger">
           {error}
         </span>
       )}

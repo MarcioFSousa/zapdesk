@@ -61,22 +61,30 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action, n
       {tone === "phone" ? (
         <>
           {field}
-          <button type="submit" aria-label="Enviar" disabled={!canSend} className="btn-primary size-10 shrink-0 px-0">
-            <SendHorizontal aria-hidden className="size-5" />
+          <button type="submit" aria-label="Enviar" disabled={!canSend} className="group btn-primary size-10 shrink-0 px-0">
+            <SendHorizontal
+              aria-hidden
+              className="size-5 transition-transform duration-260 ease-spring group-enabled:group-hover:translate-x-0.5 group-enabled:group-active:translate-x-1"
+            />
           </button>
         </>
       ) : (
         <>
           {note}
           {/* Campo e ações num cartão só; o anel de foco fica no cartão inteiro, não só no texto. */}
-          <div className="flex flex-col rounded-2xl bg-surface shadow-raised focus-within:shadow-[0_0_0_1px_var(--color-petrol),0_0_0_4px_rgb(11_92_78/0.12)]">
+          <div className="flex flex-col rounded-2xl bg-surface shadow-raised transition-shadow duration-200 ease-out focus-within:shadow-[0_0_0_1px_var(--color-petrol),0_0_0_4px_rgb(11_92_78/0.12)]">
             {field}
             <div className="flex items-center justify-between gap-2 p-2">
               {action}
-              <button type="submit" disabled={!canSend} className="btn-primary">
+              <button type="submit" disabled={!canSend} className="group btn-primary">
                 Enviar
-                <kbd aria-hidden className="grid h-5 place-items-center rounded bg-white/15 px-1">
-                  <CornerDownLeft className="size-3" />
+                {/* No hover o Enter sai pela esquerda e o avião entra pela direita, como o raio e a seta do botão da IA. */}
+                <kbd
+                  aria-hidden
+                  className="grid h-5 place-items-center overflow-hidden rounded bg-white/15 px-1 *:col-start-1 *:row-start-1 *:size-3 *:transition *:duration-260 *:ease-spring"
+                >
+                  <CornerDownLeft className="group-enabled:group-hover:-translate-x-3 group-enabled:group-hover:opacity-0" />
+                  <SendHorizontal className="translate-x-3 opacity-0 group-enabled:group-hover:translate-x-0 group-enabled:group-hover:opacity-100" />
                 </kbd>
               </button>
             </div>

@@ -109,7 +109,7 @@ export function Crm() {
           <span className="rounded-full bg-surface px-1.5 font-mono text-[11px] text-ink shadow-raised">{contacts.length}</span>
         </p>
         {offline && (
-          <p role="alert" className="mx-5 mb-2 text-xs text-danger">
+          <p role="alert" className="mx-5 mb-2 animate-pane-in text-xs text-danger">
             Sem conexão com o servidor.{" "}
             <button type="button" onClick={() => setConnections((count) => count + 1)} className="font-medium underline">
               Tentar de novo

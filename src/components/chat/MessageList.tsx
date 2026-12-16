@@ -32,7 +32,7 @@ export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: P
   }, [messages.length]);
 
   return (
-    <ol ref={listRef} className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-4">
+    <ol ref={listRef} className="flex flex-1 animate-pane-in flex-col gap-1.5 overflow-y-auto p-4">
       {messages.map((message, index) => {
         const own = message.direction === ownDirection;
         const previous = index > 0 ? messages[index - 1] : undefined;
@@ -58,7 +58,7 @@ export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: P
                   (pendingIds.includes(message.id) ? (
                     <Clock aria-label="Enviando" className="size-3" />
                   ) : (
-                    <CheckCheck aria-label="Entregue" className="size-3.5" />
+                    <CheckCheck aria-label="Entregue" className={`size-3.5 ${initialIds.has(message.id) ? "" : "animate-pop"}`} />
                   ))}
               </span>
             </li>
