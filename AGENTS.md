@@ -11,7 +11,7 @@ Valem para todo código deste repositório, escrito por mim ou com IA.
 
 ## Testes
 
-- Regra pura e rota da API têm teste. O da rota usa o banco simulado.
+- Regra pura e rota da API têm teste. O da rota simula os services, que são quem fala com o banco.
 - O teste entra num commit `test:` que falha. A implementação vem no `feat:` ou `fix:` seguinte, que passa.
 
 ## Dados e segredos
@@ -29,4 +29,4 @@ Valem para todo código deste repositório, escrito por mim ou com IA.
 
 - Commit em português, no formato `tipo: o que mudou`.
 - Antes de subir, `npm run lint`, `npm run typecheck` e `npm test` passam.
-- `.env*` fica fora do Git. Só o `.env.example`, sem valores, pode entrar.
+- `.env*` fica fora do Git. Só o `.env.example`, sem segredos, pode entrar.
