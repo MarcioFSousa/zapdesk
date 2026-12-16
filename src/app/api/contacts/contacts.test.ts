@@ -1,20 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { changeStatus, listContacts } from "@/services/contacts";
-import { listMessages, replyToContact } from "@/services/messages";
+import { listMessages, markAsRead, replyToContact } from "@/services/messages";
 import { suggestReply } from "@/services/suggestion";
 import { GET as getMessages, POST as postReply } from "./[id]/messages/route";
+import { POST as postRead } from "./[id]/read/route";
 import { PATCH as patchStatus } from "./[id]/status/route";
 import { POST as postSuggestion } from "./[id]/suggestion/route";
 import { GET as getContacts } from "./route";
 
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/services/contacts", () => ({ listContacts: vi.fn(), changeStatus: vi.fn() }));
-vi.mock("@/services/messages", () => ({ listMessages: vi.fn(), replyToContact: vi.fn() }));
+vi.mock("@/services/messages", () => ({ listMessages: vi.fn(), markAsRead: vi.fn(), replyToContact: vi.fn() }));
 vi.mock("@/services/suggestion", () => ({ suggestReply: vi.fn() }));
 
 const id = "6f1c2a9e-1b7d-4c3e-9a51-2f8d7e6b4a10";
 const now = "2026-12-15T12:00:00+00:00";
-const contact = { id, name: "Ana", phone: "+5511987654321", status: "fechado" as const, lastMessageAt: now, createdAt: now };
+const contact = {
+  id,
+  name: "Ana",
+  phone: "+5511987654321",
+  status: "fechado" as const,
+  lastMessageAt: now,
+  createdAt: now,
+  readByAgentAt: null,
+  readByCustomerAt: null,
+};
 const message = { id: "a1b2c3d4-0001-4000-8000-000000000001", contactId: id, direction: "outbound" as const, body: "Oi!", createdAt: now };
 
 const context = (contactId = id) => ({ params: Promise.resolve({ id: contactId }) });
@@ -69,6 +79,24 @@ describe("/api/contacts/:id/messages", () => {
 
     expect((await postReply(request("POST", { body: "Oi" }), context())).status).toBe(404);
     expect((await postReply(request("POST", { body: "Oi" }), context("abc"))).status).toBe(404);
+  });
+});
+
+describe("POST /api/contacts/:id/read", () => {
+  it("marca a leitura do atendente e devolve o contato", async () => {
+    vi.mocked(markAsRead).mockResolvedValue({ ...contact, readByAgentAt: now });
+    const response = await postRead(request("POST", {}), context());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ...contact, readByAgentAt: now });
+    expect(markAsRead).toHaveBeenCalledWith(id, "agent");
+  });
+
+  it("responde 404 quando não há o que ler", async () => {
+    vi.mocked(markAsRead).mockResolvedValue(null);
+
+    expect((await postRead(request("POST", {}), context())).status).toBe(404);
+    expect((await postRead(request("POST", {}), context("abc"))).status).toBe(404);
   });
 });
 
