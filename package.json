@@ -14,7 +14,7 @@
     "cloudflare:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/google-vertex": "^5.0.163",
     "@supabase/supabase-js": "^2.120.1",
     "ai": "^7.1.5",
     "lucide-react": "^1.91.0",

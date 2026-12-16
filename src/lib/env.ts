@@ -7,7 +7,7 @@ const envSchema = z.object({
   WEBHOOK_URL: z.url(),
   WEBHOOK_SECRET: z.string().min(16),
   // Opcional: sem ela o app funciona, e só a sugestão da IA avisa que falta a chave.
-  GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
+  GOOGLE_VERTEX_API_KEY: z.string().optional(),
 });
 
 /** Lê o ambiente na hora do uso, e não no import: assim o build roda sem .env. */
