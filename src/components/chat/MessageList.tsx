@@ -50,7 +50,7 @@ export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: P
                 own ? "origin-bottom-right self-end rounded-br-md" : "origin-bottom-left self-start rounded-bl-md"
               } ${own ? styles[tone].own : styles[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
             >
-              <p className="text-[15px] leading-snug whitespace-pre-wrap">{message.body}</p>
+              <p className="text-[15px] leading-snug wrap-anywhere whitespace-pre-wrap">{message.body}</p>
               <span className="flex items-center gap-1 self-end font-mono text-[11px] opacity-70">
                 <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
                 {own &&

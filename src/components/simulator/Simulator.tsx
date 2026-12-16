@@ -215,7 +215,7 @@ function Field({ icon: Icon, label, error, className = "", ...input }: FieldProp
         <input
           {...input}
           aria-invalid={error !== undefined}
-          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-[15px] font-normal ring-1 ring-line placeholder:text-muted aria-invalid:ring-danger ${className}`}
+          className={`h-11 w-full rounded-xl bg-side pr-3 pl-10 text-base font-normal ring-1 ring-line placeholder:text-muted aria-invalid:ring-danger md:text-[15px] ${className}`}
         />
       </span>
       {error && (

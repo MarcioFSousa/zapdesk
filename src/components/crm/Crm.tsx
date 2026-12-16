@@ -97,7 +97,7 @@ export function Crm() {
   return (
     <section
       aria-label="CRM"
-      className="grid h-full grid-rows-[auto_1fr] overflow-hidden bg-side md:grid-cols-[16rem_1fr] md:grid-rows-1 xl:grid-cols-[19rem_1fr]"
+      className="grid h-full grid-cols-1 grid-rows-[auto_1fr] overflow-hidden bg-side md:grid-cols-[16rem_1fr] md:grid-rows-1 xl:grid-cols-[19rem_1fr]"
     >
       <aside className="flex min-h-0 flex-col max-md:max-h-72 max-md:border-b max-md:border-line">
         <header className="flex items-center gap-2.5 px-5 pt-4 pb-3">

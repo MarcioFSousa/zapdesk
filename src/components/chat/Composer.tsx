@@ -26,6 +26,7 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action, n
     wasBusy.current = busy;
   }, [busy]);
 
+  // No celular a letra tem 16px: abaixo disso o iPhone dá zoom ao tocar no campo.
   const field = (
     <textarea
       ref={fieldRef}
@@ -43,7 +44,7 @@ export function Composer({ value, onChange, onSend, placeholder, tone, action, n
           if (canSend) onSend();
         }
       }}
-      className={`field-sizing-content max-h-32 min-h-10 resize-none px-4 py-2.5 text-[15px] text-ink transition-opacity duration-200 placeholder:text-muted disabled:opacity-50 ${
+      className={`field-sizing-content max-h-32 min-h-10 resize-none px-4 py-2.5 text-base text-ink transition-opacity duration-200 placeholder:text-muted disabled:opacity-50 md:text-[15px] ${
         tone === "phone" ? "flex-1 rounded-[1.25rem] bg-surface shadow-sm" : "bg-transparent focus-visible:outline-none"
       }`}
     />
