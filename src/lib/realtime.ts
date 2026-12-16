@@ -26,11 +26,10 @@ type Options = {
 /** Escuta o banco em tempo real e devolve a função que encerra a escuta. */
 export function listenToDatabase({ contactId, onConnect, onMessage, onContact }: Options): () => void {
   const supabase = browserClient();
-  const filter = contactId && `contact_id=eq.${contactId}`;
 
   const channel = supabase
     .channel(crypto.randomUUID())
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, (change) =>
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: contactId && `contact_id=eq.${contactId}` }, (change) =>
       onMessage(messageRowSchema.parse(change.new)),
     )
     // O canal avisa que entrou até 2 s antes de o banco começar a enviar. Este é o aviso de que os eventos
@@ -40,7 +39,7 @@ export function listenToDatabase({ contactId, onConnect, onMessage, onContact }:
     });
 
   if (onContact) {
-    channel.on("postgres_changes", { event: "*", schema: "public", table: "contacts" }, (change) => {
+    channel.on("postgres_changes", { event: "*", schema: "public", table: "contacts", filter: contactId && `id=eq.${contactId}` }, (change) => {
       if (change.eventType !== "DELETE") onContact(contactRowSchema.parse(change.new));
     });
   }

@@ -84,7 +84,7 @@ export function Conversation({ contact, messages, loaded, onReply, onStatusChang
       </header>
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          {loaded ? <MessageList messages={messages} ownDirection="outbound" tone="desk" /> : <div className="flex-1" />}
+          {loaded ? <MessageList messages={messages} ownDirection="outbound" readAt={contact.readByCustomerAt} tone="desk" /> : <div className="flex-1" />}
           {error && (
             <p role="alert" className="mx-4 mb-3 animate-pane-in text-sm text-danger">
               {error}

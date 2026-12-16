@@ -3,13 +3,16 @@
 import { ArrowRight, BatteryFull, Phone, Repeat2, Signal, UserRound, Wifi, type LucideIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type ComponentProps } from "react";
 import { z } from "zod";
-import { openConversation, sendToWebhook } from "@/app/simulador/actions";
+import { confirmRead, openConversation, sendToWebhook } from "@/app/simulador/actions";
 import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { Logo } from "@/components/Logo";
 import { formatPhone } from "@/lib/format";
 import { mergeById } from "@/lib/merge";
+import { lastUnreadId } from "@/lib/read-receipt";
 import { listenToDatabase } from "@/lib/realtime";
+import { useMarkAsRead } from "@/lib/use-mark-as-read";
+import type { Contact } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
 import { webhookPayloadSchema } from "@/schemas/webhook";
 
@@ -63,6 +66,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
   const [messages, setMessages] = useState<Message[]>([]);
   // Cliente novo só ganha contato no CRM depois da primeira mensagem.
   const [contactId, setContactId] = useState<string | null>(null);
+  const [contact, setContact] = useState<Contact | null>(null);
   const [pendingIds, setPendingIds] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
@@ -71,7 +75,8 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
     openConversation(customer.phone)
       .then((conversation) => {
         if (!conversation) return;
-        setContactId(conversation.contactId);
+        setContactId(conversation.contact.id);
+        setContact(conversation.contact);
         // O histórico vem antes do que foi digitado enquanto ele carregava.
         setMessages((current) => mergeById(conversation.messages, current));
       })
@@ -89,8 +94,13 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
       contactId,
       onConnect: () => loadHistory(),
       onMessage: (message) => setMessages((current) => mergeById(current, [message])),
+      onContact: setContact,
     });
   }, [contactId]);
+
+  useMarkAsRead(contact ? lastUnreadId(messages, "outbound", contact.readByCustomerAt) : undefined, async () => {
+    if (contact) setContact(await confirmRead(contact.id));
+  });
 
   async function send() {
     const message: Message = {
@@ -142,7 +152,7 @@ function Chat({ customer, onLeave }: { customer: Customer; onLeave: () => void }
       {messages.length === 0 ? (
         <p className="m-auto max-w-56 text-center text-sm text-muted">Sua mensagem chega direto no CRM da loja.</p>
       ) : (
-        <MessageList messages={messages} ownDirection="inbound" tone="phone" pendingIds={pendingIds} />
+        <MessageList messages={messages} ownDirection="inbound" readAt={contact?.readByAgentAt ?? null} tone="phone" pendingIds={pendingIds} />
       )}
       {failed && (
         <p role="alert" className="animate-pane-in px-4 pb-1 text-center text-xs text-danger">

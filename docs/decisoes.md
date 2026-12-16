@@ -79,6 +79,13 @@ O que decidi, por quê e o que ficou de fora.
 - **Por quê:** a Meta reenvia quando não recebe a confirmação, e cada mensagem dela também vem com id.
 - **Ficou de fora:** comparar texto e horário. Um cliente pode mandar "ok" duas vezes de verdade.
 
+### Lida é uma hora no contato
+
+- O contato guarda até quando cada lado leu. Mensagem criada até essa hora aparece como lida.
+- **Por quê:** abrir uma conversa com 50 mensagens grava uma linha, e não 50. O tempo real também avisa uma vez só.
+- **Ficou de fora:** marcar cada mensagem. Só valeria a pena para mostrar a hora da leitura de cada uma.
+- **Limite:** o CRM mostra Enviada e Lida, mas não Entregue, porque não tem como saber se a resposta chegou ao aparelho.
+
 ### Depois de uma queda, a tela busca o que perdeu
 
 - A cada conexão com o tempo real, o CRM e o celular buscam os dados de novo no servidor e juntam pelo id.

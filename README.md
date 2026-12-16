@@ -10,7 +10,8 @@ Simulador de WhatsApp integrado a um CRM. O cliente escreve no celular, a mensag
 2. No celular, entre com um nome e um telefone novo e mande uma mensagem. O contato aparece no topo da lista.
 3. Abra o contato e responda. A resposta chega ao celular, e o status muda para Em atendimento.
 4. Clique em **Trocar contato** e entre como Ana Ribeiro, `11 98765-4321`. A conversa dela continua de onde parou.
-5. Para ver o tempo real entre dois navegadores, abra `/simulador` em um e `/crm` no outro.
+5. O ✓✓ fica azul quando o outro lado abre a conversa.
+6. Para ver o tempo real entre dois navegadores, abra `/simulador` em um e `/crm` no outro.
 
 ## Como rodar
 
@@ -79,6 +80,7 @@ Rodam sem banco e sem `.env.local`.
 | `GET /api/contacts`                 | lista os contatos com a última mensagem |
 | `GET /api/contacts/:id/messages`    | devolve o histórico                     |
 | `POST /api/contacts/:id/messages`   | envia a resposta do atendente           |
+| `POST /api/contacts/:id/read`       | marca a conversa como lida              |
 | `PATCH /api/contacts/:id/status`    | muda o status                           |
 | `POST /api/contacts/:id/suggestion` | sugere uma resposta com IA              |
 

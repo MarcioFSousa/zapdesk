@@ -1,27 +1,36 @@
 "use client";
 
-import { CheckCheck, Clock } from "lucide-react";
+import { Check, CheckCheck, Clock } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { formatDate, formatDay, formatTime } from "@/lib/format";
+import { isRead } from "@/lib/read-receipt";
 import type { Message, MessageDirection } from "@/schemas/message";
 
 type Props = {
   messages: Message[];
   ownDirection: MessageDirection;
+  /** Até quando o outro lado leu. */
+  readAt: string | null;
   tone: "phone" | "desk";
   pendingIds?: string[];
 };
 
 const styles = {
-  phone: { own: "bg-bubble-sent text-ink shadow-sm", other: "bg-surface text-ink shadow-sm", day: "bg-surface/90 text-muted shadow-sm" },
+  phone: {
+    own: "bg-bubble-sent text-ink shadow-sm",
+    other: "bg-surface text-ink shadow-sm",
+    day: "bg-surface/90 text-muted shadow-sm",
+    read: "text-sky-600",
+  },
   desk: {
     own: "bg-linear-to-b from-petrol-hi to-petrol text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]",
     other: "bg-bubble text-ink",
     day: "bg-surface text-muted shadow-raised",
+    read: "text-sky-300",
   },
 };
 
-export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: Props) {
+export function MessageList({ messages, ownDirection, readAt, tone, pendingIds = [] }: Props) {
   // Só anima o que chegou depois da abertura: o histórico inicial aparece parado.
   const [initialIds] = useState(() => new Set(messages.map((message) => message.id)));
   const listRef = useRef<HTMLOListElement>(null);
@@ -51,20 +60,35 @@ export function MessageList({ messages, ownDirection, tone, pendingIds = [] }: P
               } ${own ? styles[tone].own : styles[tone].other} ${initialIds.has(message.id) ? "" : "animate-message-in"}`}
             >
               <p className="text-[15px] leading-snug wrap-anywhere whitespace-pre-wrap">{message.body}</p>
-              <span className="flex items-center gap-1 self-end font-mono text-[11px] opacity-70">
-                <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
-                {own &&
-                  tone === "phone" &&
-                  (pendingIds.includes(message.id) ? (
-                    <Clock aria-label="Enviando" className="size-3" />
-                  ) : (
-                    <CheckCheck aria-label="Entregue" className={`size-3.5 ${initialIds.has(message.id) ? "" : "animate-pop"}`} />
-                  ))}
+              <span className="flex items-center gap-1 self-end font-mono text-[11px]">
+                <time dateTime={message.createdAt} className="opacity-70">{formatTime(message.createdAt)}</time>
+                {own && (
+                  <Receipt
+                    pending={pendingIds.includes(message.id)}
+                    read={isRead(message, readAt)}
+                    tone={tone}
+                    animation={initialIds.has(message.id) ? "" : "animate-pop"}
+                  />
+                )}
               </span>
             </li>
           </Fragment>
         );
       })}
     </ol>
+  );
+}
+
+type ReceiptProps = { pending: boolean; read: boolean; tone: Props["tone"]; animation: string };
+
+function Receipt({ pending, read, tone, animation }: ReceiptProps) {
+  if (pending) return <Clock aria-label="Enviando" className="size-3 opacity-70" />;
+  // O CRM sabe que a resposta foi salva, mas não se chegou ao aparelho: só o celular mostra "Entregue".
+  if (!read && tone === "desk") return <Check aria-label="Enviada" className={`size-3.5 opacity-70 ${animation}`} />;
+  return (
+    <CheckCheck
+      aria-label={read ? "Lida" : "Entregue"}
+      className={`size-3.5 transition duration-300 ${animation} ${read ? styles[tone].read : "opacity-70"}`}
+    />
   );
 }

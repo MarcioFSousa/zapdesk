@@ -20,6 +20,7 @@ export const api = {
   contacts: () => request(contactListSchema, ""),
   messages: (contactId: string) => request(z.array(messageSchema), `/${contactId}/messages`),
   reply: (contactId: string, body: string) => request(messageSchema, `/${contactId}/messages`, "POST", { body }),
+  markAsRead: (contactId: string) => request(contactSchema, `/${contactId}/read`, "POST"),
   changeStatus: (contactId: string, status: ContactStatus) => request(contactSchema, `/${contactId}/status`, "PATCH", { status }),
   suggestReply: (contactId: string) => request(suggestionSchema, `/${contactId}/suggestion`, "POST"),
 };

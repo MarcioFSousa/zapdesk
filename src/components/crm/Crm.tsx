@@ -4,7 +4,9 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { api } from "@/lib/api";
 import { mergeById } from "@/lib/merge";
+import { lastUnreadId } from "@/lib/read-receipt";
 import { listenToDatabase } from "@/lib/realtime";
+import { useMarkAsRead } from "@/lib/use-mark-as-read";
 import { withViewTransition } from "@/lib/view-transition";
 import type { Contact, ContactStatus } from "@/schemas/contact";
 import type { Message } from "@/schemas/message";
@@ -26,6 +28,7 @@ export function Crm() {
   // As mensagens estão em ordem cronológica, então o Map termina com a última de cada contato.
   const lastMessages = new Map(messages.map((message) => [message.contactId, message]));
   const selected = contacts.find((contact) => contact.id === selectedId);
+  const selectedMessages = messages.filter((message) => message.contactId === selectedId);
 
   // A mesma mensagem pode vir da busca, da resposta da API e do tempo real: juntar pelo id evita repetir.
   function addMessages(incoming: Message[]) {
@@ -42,8 +45,9 @@ export function Crm() {
       setContacts((current) => mergeById(current, [contact]));
       setSelectedId((current) => current ?? contact.id);
     };
-    // Só anima se a ordem muda: quem já está no topo não sai do lugar.
-    if (sortedContacts.at(0)?.id === contact.id) update();
+    // Só anima se a ordem muda: status e leitura não mexem nela, e quem já está no topo não sai do lugar.
+    const current = contacts.find(({ id }) => id === contact.id);
+    if (current?.lastMessageAt === contact.lastMessageAt || sortedContacts.at(0)?.id === contact.id) update();
     else withViewTransition(update);
   });
 
@@ -80,6 +84,12 @@ export function Crm() {
       })
       .catch(() => setOffline(true));
   }, [selectedId, connections]);
+
+  useMarkAsRead(selected && lastUnreadId(selectedMessages, "inbound", selected.readByAgentAt), async () => {
+    if (!selectedId) return;
+    const contact = await api.markAsRead(selectedId);
+    setContacts((current) => mergeById(current, [contact]));
+  });
 
   async function reply(contactId: string, body: string) {
     addMessages([await api.reply(contactId, body)]);
@@ -131,7 +141,7 @@ export function Crm() {
             <Conversation
               key={selected.id}
               contact={selected}
-              messages={messages.filter((message) => message.contactId === selected.id)}
+              messages={selectedMessages}
               loaded={loadedIds.includes(selected.id)}
               onReply={(body) => reply(selected.id, body)}
               onStatusChange={(status) => changeStatus(selected.id, status)}
