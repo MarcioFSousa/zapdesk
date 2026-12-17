@@ -56,9 +56,10 @@ O que decidi, por quê e o que ficou de fora.
 
 ### Telefone identifica o contato
 
-- Salvo no formato internacional (`+5511987654321`). Sem código do país, assume Brasil.
+- Só celular do Brasil: DDD que existe, 9 e mais 8 dígitos. Salvo no formato internacional (`+5511987654321`).
+- A máscara do simulador só formata enquanto a pessoa digita. Quem valida é o servidor, porque o webhook pode ser chamado sem passar pela tela.
 - **Por quê:** é assim que o WhatsApp identifica uma pessoa. O nome pode mudar, e fica o mais recente.
-- **Ficou de fora:** cadastro com e-mail ou login no simulador.
+- **Ficou de fora:** cadastro com e-mail ou login no simulador. Também número fixo e de outros países: cliente de WhatsApp escreve do celular.
 
 ### Status tem regra
 

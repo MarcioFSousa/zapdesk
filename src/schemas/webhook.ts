@@ -8,7 +8,7 @@ export const webhookPayloadSchema = z.object({
   phone: z.string().transform((value, context) => {
     const phone = normalizePhone(value);
     if (phone) return phone;
-    context.addIssue({ code: "custom", message: "Telefone inválido" });
+    context.addIssue({ code: "custom", message: "Use um celular do Brasil com DDD" });
     return z.NEVER;
   }),
   body: messageBodySchema,

@@ -8,6 +8,7 @@ import { Composer } from "@/components/chat/Composer";
 import { MessageList } from "@/components/chat/MessageList";
 import { Logo } from "@/components/Logo";
 import { formatPhone } from "@/lib/format";
+import { maskPhone } from "@/lib/phone";
 import { mergeById } from "@/lib/merge";
 import { lastUnreadId } from "@/lib/read-receipt";
 import { listenToDatabase } from "@/lib/realtime";
@@ -182,7 +183,7 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
         <Logo className="mb-2 size-16 rounded-2xl" />
         <h2 className="font-display text-2xl leading-tight font-semibold text-balance">Fale com a loja pelo WhatsApp</h2>
-        <p className="text-sm text-balance text-muted">Seu nome e telefone identificam a conversa no CRM.</p>
+        <p className="text-sm text-balance text-muted">Seu nome e celular identificam a conversa no CRM.</p>
       </div>
       <div className="flex flex-col gap-3">
         <Field
@@ -196,14 +197,16 @@ function IdentifyForm({ onSubmit }: { onSubmit: (customer: Customer) => void }) 
         />
         <Field
           icon={Phone}
-          label="Telefone com DDD"
+          label="Celular com DDD"
           error={errors.phone?.[0]}
           required
           type="tel"
+          inputMode="numeric"
+          maxLength={15}
           value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          autoComplete="tel"
-          placeholder="11 91234-5678"
+          onChange={(event) => setPhone(maskPhone(event.target.value))}
+          autoComplete="tel-national"
+          placeholder="(11) 91234-5678"
           className="font-mono"
         />
         <button type="submit" className="group btn-primary mt-2 h-11 w-full">

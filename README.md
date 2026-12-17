@@ -7,7 +7,7 @@ Simulador de WhatsApp integrado a um CRM. O cliente escreve no celular, a mensag
 ## O que testar
 
 1. Na página inicial, o celular fica à esquerda e o CRM à direita.
-2. No celular, entre com um nome e um telefone novo e mande uma mensagem. O contato aparece no topo da lista.
+2. No celular, entre com um nome e um celular novo e mande uma mensagem. O contato aparece no topo da lista.
 3. Abra o contato e responda. A resposta chega ao celular, e o status muda para Em atendimento.
 4. Clique em **Trocar contato** e entre como Ana Ribeiro, `11 98765-4321`. A conversa dela continua de onde parou.
 5. O ✓✓ fica azul quando o outro lado abre a conversa.
