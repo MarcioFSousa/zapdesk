@@ -1,13 +1,12 @@
 import "server-only";
 import { z } from "zod";
-import { statusAfterMessage } from "@/lib/contact-status";
+import { logEvent, logFailure } from "@/lib/log";
 import { supabaseAdmin } from "@/lib/supabase";
-import { contactRowSchema, contactSchema, type Contact } from "@/schemas/contact";
+import { contactRowSchema, contactStatusSchema, type Contact } from "@/schemas/contact";
 import { messageRowSchema, type Message } from "@/schemas/message";
 import type { WebhookPayload, WebhookResponse } from "@/schemas/webhook";
 
-const savedContactSchema = contactSchema.pick({ id: true, status: true });
-type SavedContact = z.infer<typeof savedContactSchema>;
+const receivedMessageSchema = z.object({ contact_id: z.uuid(), status: contactStatusSchema, duplicate: z.boolean() });
 type Conversation = { contact: Contact; messages: Message[] };
 
 // Cada lado lê as mensagens que o outro mandou.
@@ -16,33 +15,28 @@ const readers = {
   customer: { received: "outbound", column: "read_by_customer_at" },
 } as const;
 
-/** Mensagem que chega do cliente: cria o contato pelo telefone, ou atualiza o nome se ele já existe. */
+/** Mensagem que chega do cliente. O banco grava contato, mensagem e status juntos, ou nada. */
 export async function receiveMessage({ messageId, name, phone, body }: WebhookPayload): Promise<WebhookResponse> {
-  const db = supabaseAdmin();
-  const saved = await db.from("contacts").upsert({ phone, name }, { onConflict: "phone" }).select("id, status").single().throwOnError();
-  const contact = savedContactSchema.parse(saved.data);
+  const { contact_id: contactId, status, duplicate } = await logFailure("message_receive_failed", { messageId }, async () => {
+    const { data } = await supabaseAdmin()
+      .rpc("receive_message", { p_message_id: messageId, p_name: name, p_phone: phone, p_body: body })
+      .single()
+      .throwOnError();
+    return receivedMessageSchema.parse(data);
+  });
 
-  const { data } = await db
-    .from("messages")
-    .upsert({ id: messageId, contact_id: contact.id, direction: "inbound", body }, { ignoreDuplicates: true })
-    .select("*")
-    .maybeSingle()
-    .throwOnError();
-  // A Meta reenvia quando não recebe confirmação. Mensagem repetida volta vazia e não muda mais nada.
-  if (data) await updateContact(contact, messageRowSchema.parse(data));
-
-  return { contactId: contact.id };
+  logEvent("message_received", { messageId, contactId, status, duplicate });
+  return { contactId };
 }
 
-/** Resposta do atendente. Devolve null se o contato não existe. */
+/** Resposta do atendente, também gravada inteira ou nada. Devolve null se o contato não existe. */
 export async function replyToContact(contactId: string, body: string): Promise<Message | null> {
-  const db = supabaseAdmin();
-  const found = await db.from("contacts").select("id, status").eq("id", contactId).maybeSingle().throwOnError();
-  if (!found.data) return null;
+  const message = await logFailure("reply_failed", { contactId }, async () => {
+    const { data } = await supabaseAdmin().rpc("reply_to_contact", { p_contact_id: contactId, p_body: body }).maybeSingle().throwOnError();
+    return messageRowSchema.nullable().parse(data);
+  });
 
-  const { data } = await db.from("messages").insert({ contact_id: contactId, direction: "outbound", body }).select("*").single().throwOnError();
-  const message = messageRowSchema.parse(data);
-  await updateContact(savedContactSchema.parse(found.data), message);
+  if (message) logEvent("reply_saved", { messageId: message.id, contactId });
   return message;
 }
 
@@ -77,13 +71,4 @@ export async function markAsRead(contactId: string, reader: keyof typeof readers
 export async function listMessages(contactId: string): Promise<Message[]> {
   const { data } = await supabaseAdmin().from("messages").select("*").eq("contact_id", contactId).order("created_at").throwOnError();
   return z.array(messageRowSchema).parse(data);
-}
-
-/** Roda depois de salvar a mensagem, para o contato só subir na lista quando ela já existe. */
-async function updateContact(contact: SavedContact, message: Message) {
-  await supabaseAdmin()
-    .from("contacts")
-    .update({ status: statusAfterMessage(contact.status, message.direction), last_message_at: message.createdAt })
-    .eq("id", contact.id)
-    .throwOnError();
 }

@@ -64,7 +64,11 @@ npm run lint
 npm run typecheck
 ```
 
-Rodam sem banco e sem `.env.local`.
+Rodam sem banco e sem `.env.local`. Os testes da gravação no Postgres são à parte e precisam do `supabase start`:
+
+```bash
+npm run test:db
+```
 
 ## O caminho da mensagem
 
@@ -90,7 +94,7 @@ Rodam sem banco e sem `.env.local`.
 - **O webhook usa um formato próprio, mais simples que o da API oficial da Meta.** Para ligar no WhatsApp de verdade, mudam o schema (`src/schemas/webhook.ts`), a conferência da assinatura e o envio da resposta, que passaria pela API deles.
 - **Só texto.** Sem imagem, áudio ou arquivo.
 - **A IA tem limite** de 30 sugestões por hora no app inteiro, para um visitante não gastar a conta.
-- **Os testes simulam o banco.** Um erro de SQL só aparece rodando o app.
+- **O `npm test` simula o banco.** Só a gravação de mensagens é testada no Postgres. Nas outras consultas, um erro de SQL só aparece rodando o app.
 
 ## Por que esta stack
 

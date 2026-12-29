@@ -80,6 +80,12 @@ O que decidi, por quê e o que ficou de fora.
 - **Por quê:** a Meta reenvia quando não recebe a confirmação, e cada mensagem dela também vem com id.
 - **Ficou de fora:** comparar texto e horário. Um cliente pode mandar "ok" duas vezes de verdade.
 
+### Contato e mensagem são gravados juntos
+
+- Uma função no Postgres grava o contato, a mensagem e o status numa transação só: ou grava tudo, ou nada. Vale para a mensagem do cliente e para a resposta do atendente. Cada gravação e cada falha viram uma linha de JSON no log, só com ids, status e motivo.
+- **Por quê:** antes eram chamadas separadas. Se a última falhasse, o reenvio da Meta encontrava a mensagem já salva e não corrigia o contato.
+- **Ficou de fora:** manter a mudança automática de status no TypeScript. A regra ficaria escrita em dois lugares.
+
 ### Lida é uma hora no contato
 
 - O contato guarda até quando cada lado leu. Mensagem criada até essa hora aparece como lida.
@@ -101,6 +107,6 @@ O que decidi, por quê e o que ficou de fora.
 
 ### Testes sem banco
 
-- Testo as regras e as rotas, com o acesso ao banco simulado.
+- `npm test` cobre as regras e as rotas, com o acesso ao banco simulado. Só a gravação atômica tem teste no Postgres local, à parte: `npm run test:db`.
 - **Por quê:** rodam em qualquer máquina, sem configurar nada.
-- **Ficou de fora:** teste de integração com o banco. Erro de SQL só aparece rodando o app.
+- **Ficou de fora:** teste de integração para as outras consultas. Nelas, erro de SQL só aparece rodando o app.
